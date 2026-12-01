@@ -2821,7 +2821,7 @@ var APP_TEAMS = ["Đội Xanh Biển", "Đội Xanh Ngọc"];   // tên mặc đ
 
 var APP_TAB = { HS: "HỒ SƠ", TRAN: "TRẬN ĐẤU", DD: "ĐIỂM DANH", VP: "VI PHẠM" };
 var APP_COT = {
-  HS: ["Họ và tên", "Biệt danh", "SĐT", "Ngày sinh", "Số áo", "Size áo", "Vai trò", "Team", "Loại", "Ngày vào", "Ngày rời", "Nghỉ từ", "Nghỉ đến", "Ghi chú", "PIN", "Vị trí đá", "Trình độ tự nhận", "Trình độ BCS", "Thiết bị"],
+  HS: ["Họ và tên", "Biệt danh", "SĐT", "Ngày sinh", "Số áo", "Size áo", "Vai trò", "Team", "Loại", "Ngày vào", "Ngày rời", "Nghỉ từ", "Nghỉ đến", "Ghi chú", "PIN", "Vị trí đá", "Trình độ tự nhận", "Trình độ BCS", "Thiết bị", "Ảnh đại diện"],
   TRAN: ["Mã trận", "Ngày", "Bóng lăn", "Hạn check-in", "Khóa vote", "Sân", "Vĩ độ", "Kinh độ", "Bán kính (m)", "Áo Team 1", "Áo Team 2", "Trạng thái", "Ghi chú", "Loại", "Mã giải", "Vòng", "Đối thủ"],
   DD: ["Mã trận", "Họ và tên", "Vote", "Phút muộn", "Lý do", "Giờ vote", "Check-in", "Khoảng cách (m)", "Check-in bởi", "Thiết bị"],
   VP: ["Mã", "Mã trận", "Ngày", "Đối tượng", "Mã lỗi", "Lỗi", "Số tiền", "Nguồn", "Ảnh", "Người ghi", "Trạng thái", "Ghi chú"]
@@ -3409,6 +3409,22 @@ var APP_API = {
 
 
 
+  /** Ảnh đại diện: thành viên tự đổi ảnh mình; admin đổi hộ người khác (req.ten2). */
+  luuAnhDaiDien: { run: function (req, me) {
+    var ten = me.ten;
+    if (req.ten2 && req.ten2 !== me.ten) { if (!me.admin) throw appLoi_("Chỉ quản trị mới đổi ảnh hộ người khác"); ten = String(req.ten2); }
+    if (!req.anh) throw appLoi_("Chưa chọn ảnh");
+    var l = appKhoa_();
+    try {
+      var hs = appHsMap_(), h = hs[ten]; if (!h) throw appLoi_("Không thấy " + ten + " trong HỒ SƠ");
+      var cu = appStr_(h["Ảnh đại diện"]);
+      var id = appLuuAnhDaiDien_(req.anh, appAscii_(ten).replace(/ /g, "_"));
+      appSua_("HS", h._row, { "Ảnh đại diện": id });
+      if (cu) { try { DriveApp.getFileById(cu).setTrashed(true); } catch (x) {} }
+      return { id: id };
+    } finally { l.releaseLock(); }
+  } },
+
   doiPin: { run: function (req, me) {
     var l = appKhoa_();
     try {
@@ -3561,6 +3577,17 @@ function appLuuAnh_(b64, ten) {
   if (data.length > 8 * 1024 * 1024) throw appLoi_("Ảnh quá lớn");
   var f = appThuMucAnh_().createFile(Utilities.newBlob(Utilities.base64Decode(data), "image/jpeg", ten + ".jpg"));
   return f.getUrl();
+}
+/** Ảnh đại diện (JPEG) → thư mục "Ảnh đại diện (App CLB)", ai có link mới xem được (để app hiện ảnh). Trả về ID file. */
+function appLuuAnhDaiDien_(b64, ten) {
+  var data = String(b64).replace(/^data:image\/\w+;base64,/, "");
+  if (data.length > 4 * 1024 * 1024) throw appLoi_("Ảnh quá lớn");
+  var p = PropertiesService.getScriptProperties(), fid = p.getProperty("APP_AVATAR_FOLDER"), folder = null;
+  if (fid) { try { folder = DriveApp.getFolderById(fid); } catch (x) {} }
+  if (!folder) { folder = DriveApp.getFolderById(REPORT_FOLDER_ID).createFolder("Ảnh đại diện (App CLB)"); p.setProperty("APP_AVATAR_FOLDER", folder.getId()); }
+  var f = folder.createFile(Utilities.newBlob(Utilities.base64Decode(data), "image/jpeg", ten + "_" + appFmt_(new Date(), "yyyyMMddHHmmss") + ".jpg"));
+  f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  return f.getId();
 }
 function appThuMucAnh_() {
   var p = PropertiesService.getScriptProperties(), id = p.getProperty("APP_PHOTO_FOLDER");

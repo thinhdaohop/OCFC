@@ -701,10 +701,11 @@
   // ---------- HỒ SƠ ----------
   function veHoSo(el) {
     var me = S.d.me, cc = me.chuyenCan || {};
-    var h = '<div class="card"><div class="prof"><div class="av">' + esc(viet(me.nick)) + '</div><div><div class="big" style="font-size:22px">' + esc(me.nick) + '</div><div class="muted">' + esc(me.ten) + "</div>" +
+    var h = '<div class="card"><div class="prof"><label class="av avp" title="Đổi ảnh đại diện">' + (me["Ảnh đại diện"] ? '<img src="' + esc(anhUrl(me["Ảnh đại diện"], 300)) + '" alt="">' : esc(viet(me.nick))) + '<i>📷</i><input type="file" accept="image/*" id="avIn" hidden></label><div><div class="big" style="font-size:22px">' + esc(me.nick) + '</div><div class="muted">' + esc(me.ten) + "</div>" +
       '<div style="margin-top:6px">' + (me.roles || []).map(function (r) { return '<span class="pill dark">' + esc(r) + "</span> "; }).join("") + (me.Team ? '<span class="pill">' + esc(me.Team) + "</span>" : "") + "</div></div></div>" +
       '<div class="kv"><div><span>Vị trí</span><b>' + esc(me.viTri || "—") + '</b></div><div><span>Số áo</span><b>' + esc(me["Số áo"] || "—") + "</b></div>" +
-      '<div><span>Chuyên cần</span><b>' + (cc.tyLe == null ? "—" : cc.tyLe + "%") + '</b></div><div><span>Số trận có mặt</span><b>' + (cc.tong ? cc.coMat + "/" + cc.tong : "—") + "</b></div></div></div>";
+      '<div><span>Chuyên cần</span><b>' + (cc.tyLe == null ? "—" : cc.tyLe + "%") + '</b></div><div><span>Số trận có mặt</span><b>' + (cc.tong ? cc.coMat + "/" + cc.tong : "—") + "</b></div></div>" +
+      (me["Ảnh đại diện"] ? "" : '<div class="banner warn" style="margin:12px 0 0"><b>📷 Thêm ảnh đại diện</b>Bấm vào ô tròn để chụp/chọn ảnh chân dung rõ mặt (dùng cho hồ sơ đăng ký giải).</div>') + "</div>";
     h += '<div class="card"><h2>Thông tin cá nhân</h2>' +
       f("Biệt danh", "text", me["Biệt danh"]) + '<div class="grid2">' + f("Số áo", "tel", me["Số áo"]) + f("Size áo", "text", me["Size áo"], "S, M, L, XL…") + "</div>" +
       f("SĐT", "tel", me["SĐT"]) + f("Ngày sinh", "date", me["Ngày sinh"]) +
@@ -729,6 +730,7 @@
         .then(function (r) { S.token = r.token; store("ocfc_token", r.token); }).catch(function () {});
     };
     document.getElementById("out").onclick = function () { dangXuat(); S.ds = null; moLogin(); };
+    chonAnhDaiDien(document.getElementById("avIn"), null, function (id) { S.d.me["Ảnh đại diện"] = id; veHoSo(el); });
     var b2 = document.getElementById("toBcs2"); if (b2) b2.onclick = function () { S.tab = "bcs"; ve(); window.scrollTo(0, 0); };
   }
 
@@ -810,7 +812,8 @@
     return '<div class="card"><h2>Tạo trận khác</h2><div class="muted">Bình thường app tự tạo trận Chủ nhật lúc 10h thứ 2. Dùng mục này cho trận bù, giao hữu.</div><div class="field"><input type="date" id="ngayMoi"></div><button class="btn ghost" id="taoTran">Tạo trận</button></div>';
   }
   function adminTv() {
-    return '<div class="card"><h2>Thành viên</h2><div class="field"><select id="tvSel"><option value="">— Chọn thành viên để sửa —</option></select></div><div id="tvForm"></div></div>';
+    return '<div class="card"><h2>Thành viên</h2><div class="field"><select id="tvSel"><option value="">— Chọn thành viên để sửa —</option></select></div><div id="tvForm"></div>' +
+      '<hr class="s"><button class="btn ghost" id="dsDangKy">📋 Danh sách đăng ký thi đấu (có ảnh) – in / PDF</button><div class="muted" style="font-size:12.5px;margin-top:6px" id="dsAnhTk"></div></div>';
   }
   function ganAdmin(el, t) {
     function o(id) { return document.getElementById(id); }
@@ -832,15 +835,19 @@
     var sel = o("tvSel"); if (!sel) return;
     (S.tv ? Promise.resolve(S.tv) : api("thanhVien")).then(function (ds) {
       S.tv = ds;
+      var tk = document.getElementById("dsAnhTk"), thieu = ds.filter(function (m) { return !/^left$/i.test(m.trangThai) && !m["Ảnh đại diện"]; });
+      if (tk) tk.textContent = thieu.length ? "Còn " + thieu.length + " người chưa có ảnh: " + thieu.map(function (m) { return m.nick; }).join(", ") : "Tất cả đã có ảnh đại diện 👏";
       sel.innerHTML = '<option value="">— Chọn thành viên để sửa —</option>' + ds.map(function (m, i) { return '<option value="' + i + '">' + esc(m.nick) + " · " + esc(m.ten) + (m.trangThai ? " (" + esc(m.trangThai) + ")" : "") + "</option>"; }).join("");
     }).catch(function (e) { toast(e.message, true); });
     sel.onchange = function () { veTvForm(S.tv[+sel.value]); };
+    if (o("dsDangKy")) o("dsDangKy").onclick = function () { (S.tv ? Promise.resolve(S.tv) : api("thanhVien")).then(inDanhSachDangKy).catch(function (e) { toast(e.message, true); }); };
   }
   function veTvForm(m) {
     var box = document.getElementById("tvForm"); if (!m) { box.innerHTML = ""; return; }
     function inp(k, type, ph) { return '<div class="field"><label>' + k + '</label><input type="' + (type || "text") + '" data-f="' + k + '" value="' + esc(m[k] || "") + '"' + (ph ? ' placeholder="' + ph + '"' : "") + "></div>"; }
     function sel(k, opts, val) { return '<div class="field"><label>' + k + '</label><select data-f="' + k + '">' + opts.map(function (x) { return "<option" + (x === val ? " selected" : "") + ">" + x + "</option>"; }).join("") + "</select></div>"; }
-    box.innerHTML = inp("Vai trò", "text", "Thành viên / Sao đỏ / Đội trưởng…") +
+    box.innerHTML = '<div class="row" style="margin-bottom:10px"><label class="av avp sm">' + (m["Ảnh đại diện"] ? '<img src="' + esc(anhUrl(m["Ảnh đại diện"], 200)) + '" alt="">' : esc(viet(m.nick))) + '<i>📷</i><input type="file" accept="image/*" id="avTv" hidden></label><span class="muted">' + (m["Ảnh đại diện"] ? "Bấm ảnh để đổi" : "Chưa có ảnh · bấm để tải ảnh hộ") + "</span></div>" +
+      inp("Vai trò", "text", "Thành viên / Sao đỏ / Đội trưởng…") +
       '<div class="muted" style="font-size:12.5px">Nhiều vai trò cách nhau dấu phẩy. Có: ' + esc(S.d.cauHinh.vaiTro.join(", ")) + "</div>" +
       '<div class="grid2">' + sel("Team", [""].concat(S.d.cauHinh.teams), m.Team) + sel("Trạng thái", ["Active", "Inactive", "Left"], m.trangThai) + "</div>" +
       '<div class="grid2">' + sel("Loại", ["Chính thức", "Thử việc", "Danh dự", "Khách mời"], m["Loại"] || "Chính thức") + inp("Số áo", "tel") + "</div>" +
@@ -849,10 +856,58 @@
       '<label class="row muted" style="margin-top:10px"><input type="checkbox" id="resetPin"> Đặt lại PIN (' + (m.coPin ? "đã có PIN" : "chưa tạo PIN") + ")</label>" +
       '<label class="row muted"><input type="checkbox" id="goTb"' + (m.coTb ? "" : " disabled") + '> Xóa máy chính (' + (m.coTb ? "đã ghi 1 máy" : "chưa có") + ") – dùng khi máy chính ghi nhầm</label>" +
       '<button class="btn" id="luuTv">Lưu thành viên</button>';
+    chonAnhDaiDien(document.getElementById("avTv"), m.ten, function (id) { m["Ảnh đại diện"] = id; veTvForm(m); });
     document.getElementById("luuTv").onclick = function () {
       var o = { ten2: m.ten, datLaiPin: document.getElementById("resetPin").checked, goThietBi: document.getElementById("goTb").checked };
       box.querySelectorAll("[data-f]").forEach(function (e) { if (e.dataset.f === "Trạng thái") o.trangThai = e.value; else o[e.dataset.f] = e.value; });
       run(this, api("suaThanhVien", o), "Đã lưu " + m.nick).then(function (r) { var i = S.tv.indexOf(m); S.tv[i] = r; veTvForm(r); }).catch(function () {});
+    };
+  }
+  /** Trang in danh sách đăng ký thi đấu: ảnh 3x4, họ tên, ngày sinh, số áo, vị trí. Mở tab mới › In › Lưu PDF. */
+  function inDanhSachDangKy(ds) {
+    var VT = { "Thủ môn": "GK" }, NHOM = { GK: 0, Stu: 1, TV: 2 };
+    var tenCuoi = function (n) { var p = String(n).split(" "); return p[p.length - 1] + " " + p.slice(0, -1).reverse().join(" "); };
+    var L = ds.filter(function (m) { return !/^left$/i.test(m.trangThai); }).sort(function (a, b) {
+      var na = a.viTri in NHOM ? NHOM[a.viTri] : 2, nb = b.viTri in NHOM ? NHOM[b.viTri] : 2;
+      return (na - nb) || tenCuoi(a.ten).localeCompare(tenCuoi(b.ten), "vi"); });
+    var ngay = function (s) { var x = String(s || "").split("-"); return x.length === 3 ? x[2] + "/" + x[1] + "/" + x[0] : (s || ""); };
+    var the = L.map(function (m, i) {
+      var vt = m["Vị trí đá"] || m.viTriDa || ""; vt = VT[vt] || vt;
+      return '<div class="c"><div class="ph">' + (m["Ảnh đại diện"] ? '<img src="' + anhUrl(m["Ảnh đại diện"], 600) + '">' : "<span>Chưa có ảnh</span>") + '</div><div class="so">' + esc(m["Số áo"] || "") + '</div><b>' + (i + 1) + ". " + esc(m.ten) + "</b><small>" + esc(ngay(m["Ngày sinh"])) + " · " + esc(vt) + "</small></div>";
+    }).join("");
+    var w = window.open("", "_blank"); if (!w) return toast("Trình duyệt chặn cửa sổ mới – cho phép popup rồi thử lại", true);
+    w.document.write('<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Danh sách đăng ký thi đấu – Ocean City FC</title><style>' +
+      'body{font-family:"Be Vietnam Pro",Arial,sans-serif;margin:0;padding:18px;color:#1A1D1E;background:#fff}h1{margin:0;color:#0A2E52;font-size:22px}p{margin:4px 0 14px;color:#12807C;font-weight:600}' +
+      '.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}.c{border:1px solid #E2DED0;border-radius:10px;padding:8px;text-align:center;position:relative;break-inside:avoid}' +
+      '.ph{aspect-ratio:3/4;background:#EFEDE2;border-radius:6px;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#8C938F;font-size:12px}.ph img{width:100%;height:100%;object-fit:cover}' +
+      '.so{position:absolute;top:12px;right:12px;background:#0A2E52;color:#fff;font-weight:800;border-radius:6px;padding:2px 7px;font-size:13px}b{display:block;margin-top:6px;font-size:13px}small{color:#5A625E;font-size:12px}' +
+      '.pr{margin:0 0 14px;padding:10px 16px;border:0;border-radius:8px;background:#1CA39E;color:#fff;font-weight:700;font-size:15px}@media print{.pr{display:none}body{padding:0}}</style></head><body>' +
+      '<button class="pr" onclick="print()">🖨️ In / Lưu PDF</button><h1>OCEAN CITY FC – DANH SÁCH ĐĂNG KÝ THI ĐẤU</h1><p>' + L.length + " cầu thủ · " + new Date().toLocaleDateString("vi-VN") + '</p><div class="g">' + the + "</div></body></html>");
+    w.document.close();
+  }
+  function anhUrl(id, w) { return "https://drive.google.com/thumbnail?id=" + encodeURIComponent(id) + "&sz=w" + (w || 400); }
+  /** Cắt giữa theo tỉ lệ 3:4 (ảnh thẻ), tối đa 600×800, JPEG. */
+  function catAnhThe(file) {
+    return new Promise(function (ok, no) {
+      var img = new Image(), url = URL.createObjectURL(file);
+      img.onload = function () {
+        var r = 3 / 4, sw = img.width, sh = img.height, cw = sw, ch = sh;
+        if (sw / sh > r) cw = sh * r; else ch = sw / r;
+        var W = Math.min(600, Math.round(cw)), H = Math.round(W / r), c = document.createElement("canvas");
+        c.width = W; c.height = H;
+        c.getContext("2d").drawImage(img, (sw - cw) / 2, (sh - ch) / 2, cw, ch, 0, 0, W, H); URL.revokeObjectURL(url);
+        ok(c.toDataURL("image/jpeg", 0.85));
+      };
+      img.onerror = no; img.src = url;
+    });
+  }
+  function chonAnhDaiDien(input, ten2, xong) {
+    if (!input) return;
+    input.onchange = function () {
+      var file = input.files && input.files[0]; if (!file) return;
+      toast("Đang tải ảnh lên…");
+      catAnhThe(file).then(function (b64) { return api("luuAnhDaiDien", { anh: b64, ten2: ten2 || "" }); })
+        .then(function (r) { toast("Đã cập nhật ảnh ✅"); xong(r.id); }, function (e) { toast(e.message || "Không tải được ảnh", true); });
     };
   }
   function nenAnh(file, max, q, kieu) {

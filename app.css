@@ -272,3 +272,8 @@ details.fm > summary { font-weight: 700; color: var(--g); cursor: pointer; font-
 .lbadge { width: 72px; height: 72px; display: block; margin-bottom: 14px; }
 .top { padding-left: 70px; }
 .top .tbadge { position: absolute; left: 16px; top: calc(16px + env(safe-area-inset-top)); width: 42px; height: 42px; }
+.av.avp { position: relative; overflow: hidden; cursor: pointer; flex: none; }
+.av.avp img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.av.avp i { position: absolute; right: 3px; bottom: 3px; font-style: normal; font-size: 13px; background: var(--card); border-radius: 50%; padding: 2px; line-height: 1; }
+.prof .av.avp { width: 72px; height: 72px; }
+.av.avp.sm { width: 52px; height: 52px; font-size: 18px; background: var(--g); color: var(--gold); }
