@@ -4906,8 +4906,8 @@ function appPdfDangKy_(tieuDe) {
     var cell = row.appendTableCell(), p0 = cell.getChild(0).asParagraph();
     p0.setAlignment(DocumentApp.HorizontalAlignment.CENTER);
     var id = appStr_(x.h["Ảnh đại diện"]), ok = false;
-    if (id) { try { p0.appendInlineImage(DriveApp.getFileById(id).getBlob()).setWidth(96).setHeight(128); ok = true; } catch (e) {} }
-    if (!ok) p0.appendText("\n[chưa có ảnh]\n").setFontSize(9).setForegroundColor("#8C938F");
+    if (id) { try { var im = p0.appendInlineImage(DriveApp.getFileById(id).getBlob()), sc = Math.min(96 / im.getWidth(), 128 / im.getHeight()); im.setWidth(Math.round(im.getWidth() * sc)).setHeight(Math.round(im.getHeight() * sc)); ok = true; } catch (e) {} }
+    if (!ok) p0.appendInlineImage(Utilities.newBlob(Utilities.base64Decode("iVBORw0KGgoAAAANSUhEUgAAAAMAAAAECAIAAADETxJQAAAAGElEQVR4nGN8//YRAwMDAwMDEwMMYGMBAGkJAsYrwwykAAAAAElFTkSuQmCC"), "image/png", "trong.png")).setWidth(96).setHeight(128);   // ô xám giữ chỗ, hàng đều nhau
     var ns = appStr_(x.h["Ngày sinh"]).split("-"), ngay = ns.length === 3 ? ns[2] + "/" + ns[1] + "/" + ns[0] : "";
     cell.appendParagraph((i + 1) + ". " + x.ten).setAlignment(DocumentApp.HorizontalAlignment.CENTER).editAsText().setBold(true).setFontSize(9.5).setForegroundColor("#1A1D1E");
     cell.appendParagraph("Số áo " + (appStr_(x.h["Số áo"]) || "—") + " · " + (x.vt || "—")).setAlignment(DocumentApp.HorizontalAlignment.CENTER).editAsText().setBold(false).setFontSize(9).setForegroundColor("#0A2E52");
