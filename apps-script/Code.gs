@@ -2703,7 +2703,7 @@ function onOpen() {
     .addItem("Xem thử báo cáo ảnh tháng trước", "xemThuBaoCaoAnh")
     .addItem("Gửi báo cáo ảnh tháng trước vào Zalo", "guiBaoCaoAnhNgay")
     .addSeparator()
-    .addItem("App CLB: tạo trận thứ 7 tuần này", "appTaoTranTuanNay")
+    .addItem("App CLB: tạo trận Chủ nhật tuần này", "appTaoTranTuanNay")
     .addItem("App CLB: chốt trận (ghi lỗi vào SAO ĐỎ)", "appChotTranTuDong")
     .addToUi();
 }
@@ -2806,8 +2806,8 @@ function testMoPhong() {
 /**
  * Giao diện app đặt trên GitHub Pages, gọi API tới chính URL /exec của bot này (POST JSON có trường "api").
  * Tab mới (tạo bằng hàm appCaiDat, chạy 1 lần): HỒ SƠ, TRẬN ĐẤU, ĐIỂM DANH, VI PHẠM. Tab quỹ cũ giữ nguyên.
- * Lịch tự động (appCaiLich): T3 10h mở vote · T6 12h, 20h nhắc vote · T6 21h khóa vote ·
- * T7 19h chốt trận (ghi lỗi vào SAO ĐỎ) · 9h hằng ngày nhắc nợ quỹ theo Điều 24.
+ * Lịch tự động (appCaiLich): T2 10h mở vote · T7 12h, 20h nhắc vote · T7 21h khóa vote (trận Chủ nhật) ·
+ * CN 19h chốt trận (ghi lỗi vào SAO ĐỎ) · 9h hằng ngày nhắc nợ quỹ theo Điều 24.
  */
 /** GIAI ĐOẠN THỬ NGHIỆM (đến khi BCS cho chạy chính thức): lỗi vote/Sao đỏ chỉ lưu ở tab VI PHẠM,
  *  KHÔNG ghi vào SAO ĐỎ, không tính phạt, không nhắc nợ; tin Zalo của app gắn nhãn THỬ NGHIỆM. Chạy chính thức: đổi thành false. */
@@ -3732,15 +3732,15 @@ function appCaiLich() {
   var ten = ["appMoVoteTuan", "appNhacVote", "appKhoaVote", "appChotTranTuDong", "appNhacNo", "appBaoHanChe", "appBaoCheckin"];
   ScriptApp.getProjectTriggers().forEach(function (t) { if (ten.indexOf(t.getHandlerFunction()) !== -1) ScriptApp.deleteTrigger(t); });
   var W = ScriptApp.WeekDay;
-  ScriptApp.newTrigger("appMoVoteTuan").timeBased().onWeekDay(W.TUESDAY).atHour(10).nearMinute(5).inTimezone(TZ).create();
-  ScriptApp.newTrigger("appNhacVote").timeBased().onWeekDay(W.FRIDAY).atHour(12).nearMinute(0).inTimezone(TZ).create();
-  ScriptApp.newTrigger("appNhacVote").timeBased().onWeekDay(W.FRIDAY).atHour(20).nearMinute(0).inTimezone(TZ).create();
-  ScriptApp.newTrigger("appKhoaVote").timeBased().onWeekDay(W.FRIDAY).atHour(21).nearMinute(20).inTimezone(TZ).create();
-  ScriptApp.newTrigger("appBaoHanChe").timeBased().onWeekDay(W.SATURDAY).atHour(12).nearMinute(5).inTimezone(TZ).create();
-  ScriptApp.newTrigger("appBaoCheckin").timeBased().onWeekDay(W.SATURDAY).atHour(13).nearMinute(55).inTimezone(TZ).create();
-  ScriptApp.newTrigger("appChotTranTuDong").timeBased().onWeekDay(W.SATURDAY).atHour(19).nearMinute(0).inTimezone(TZ).create();
+  ScriptApp.newTrigger("appMoVoteTuan").timeBased().onWeekDay(W.MONDAY).atHour(10).nearMinute(5).inTimezone(TZ).create();
+  ScriptApp.newTrigger("appNhacVote").timeBased().onWeekDay(W.SATURDAY).atHour(12).nearMinute(0).inTimezone(TZ).create();
+  ScriptApp.newTrigger("appNhacVote").timeBased().onWeekDay(W.SATURDAY).atHour(20).nearMinute(0).inTimezone(TZ).create();
+  ScriptApp.newTrigger("appKhoaVote").timeBased().onWeekDay(W.SATURDAY).atHour(21).nearMinute(20).inTimezone(TZ).create();
+  ScriptApp.newTrigger("appBaoHanChe").timeBased().onWeekDay(W.SUNDAY).atHour(12).nearMinute(5).inTimezone(TZ).create();
+  ScriptApp.newTrigger("appBaoCheckin").timeBased().onWeekDay(W.SUNDAY).atHour(13).nearMinute(55).inTimezone(TZ).create();
+  ScriptApp.newTrigger("appChotTranTuDong").timeBased().onWeekDay(W.SUNDAY).atHour(19).nearMinute(0).inTimezone(TZ).create();
   ScriptApp.newTrigger("appNhacNo").timeBased().everyDays(1).atHour(9).nearMinute(0).inTimezone(TZ).create();
-  Logger.log("Đã đặt lịch app: T3 10h mở vote · T6 12h, 20h nhắc vote · T6 21h khóa vote · T7 12h05 hạn chế · T7 13h55 check-in · T7 19h chốt trận · 9h nhắc nợ.");
+  Logger.log("Đã đặt lịch app (OCFC đá Chủ nhật): T2 10h mở vote · T7 12h, 20h nhắc vote · T7 21h khóa vote · CN 12h05 hạn chế · CN 13h55 check-in · CN 19h chốt trận · 9h nhắc nợ.");
 }
 
 
@@ -3823,9 +3823,9 @@ function appCauTN_(arr) { return APP_THU_NGHIEM ? arr.filter(function (x) { retu
 
 
 var TN_ = function () { return APP_THU_NGHIEM ? " · THỬ NGHIỆM" : ""; };
-/** T3 10h: tạo trận thứ 7 tuần này và báo nhóm. */
+/** T2 10h: tạo trận Chủ nhật tuần này và báo nhóm. */
 function appMoVoteTuan() {
-  var now = new Date(), dow = +appFmt_(now, "u") % 7, them = (6 - dow + 7) % 7;
+  var now = new Date(), dow = +appFmt_(now, "u") % 7, them = (7 - dow) % 7;   // OCFC: trận Chủ nhật
   var ngay = appFmt_(new Date(now.getTime() + them * 86400000), "yyyy-MM-dd");
   appNapTeams_();
   var coSan = appDsTran_().filter(function (x) { return x.ngay === ngay && x.trangThai !== "Hủy"; }).sort(function (a, b) { return (b.noiBo ? 1 : 0) - (a.noiBo ? 1 : 0); })[0];
@@ -3834,14 +3834,14 @@ function appMoVoteTuan() {
   guiZaloToi(PropertiesService.getScriptProperties().getProperty("ZALO_CHAT_ID"), tin_("⚽ MỞ VOTE " + appTenTran_(t).toUpperCase() + TN_(), [
     appXoay_(CAU_MO_VOTE, t.ngay),
     [t.ao1 || t.ao2 ? "👕 " + APP_TEAMS[0] + ": áo " + (t.ao1 || "?") + " · " + APP_TEAMS[1] + ": áo " + (t.ao2 || "?") : "",
-     "🔒 Khóa vote: 21h thứ 6", APP_THU_NGHIEM ? "🧪 Đang chạy thử: chưa tính phạt" : "💸 Quá giờ chưa vote: 50k"],
+     "🔒 Khóa vote: 21h thứ 7", APP_THU_NGHIEM ? "🧪 Đang chạy thử: chưa tính phạt" : "💸 Quá giờ chưa vote: 50k"],
     APP_LINK ? "👉 Vote tại: " + APP_LINK : ""]));
 }
 
 
 
 
-/** T6 12h, 20h: nhắc ai chưa vote. */
+/** T7 12h, 20h: nhắc ai chưa vote. */
 function appNhacVote() {
   appNapTeams_();
   var t = appTranHienTai_(); if (!t || t.trangThai !== "Mở" || !t.noiBo) return;
@@ -3861,7 +3861,7 @@ function appNhacVote() {
 
 
 
-/** T6 21h: khóa vote, ghi lỗi không vote, báo quân số. */
+/** T7 21h: khóa vote, ghi lỗi không vote, báo quân số. */
 function appKhoaVote() {
   appNapTeams_();
   var t = appTranHienTai_(); if (!t || t.trangThai !== "Mở" || !t.khoaVote || Date.now() < appParse_(t.khoaVote).getTime()) return;
@@ -3883,7 +3883,7 @@ function appKhoaVote() {
 
 
 
-/** T7 19h: chốt trận hôm nay. */
+/** CN 19h: chốt trận hôm nay. */
 function appChotTranTuDong() {
   appNapTeams_();
   var hom = appFmt_(new Date(), "yyyy-MM-dd");
@@ -3979,9 +3979,9 @@ function appCaiDat() {
 
 
 
-/** Chạy tay khi cần: tạo ngay trận thứ 7 tuần này (không gửi Zalo). */
+/** Chạy tay khi cần: tạo ngay trận Chủ nhật tuần này (không gửi Zalo). */
 function appTaoTranTuanNay() {
-  var now = new Date(), dow = +appFmt_(now, "u") % 7, them = (6 - dow + 7) % 7;
+  var now = new Date(), dow = +appFmt_(now, "u") % 7, them = (7 - dow) % 7;   // OCFC: trận Chủ nhật
   Logger.log(JSON.stringify(appTaoTran_(appFmt_(new Date(now.getTime() + them * 86400000), "yyyy-MM-dd"))));
 }
 
@@ -4478,7 +4478,7 @@ APP_API.xoaSuKien.run = function (req, me) {
 
 
 
-// ---------- T7 12h05: danh sách hạn chế / cấm · T7 13h55: đến giờ check-in ----------
+// ---------- CN 12h05: danh sách hạn chế / cấm · CN 13h55: đến giờ check-in ----------
 var CAU_HC_TIEU_DE = [
   "📋 ĐIỂM DANH \"GHẾ DỰ BỊ\" CHIỀU NAY",
   "🪑 AI ĐANG GIỮ GHẾ CỔ VŨ {D}?",

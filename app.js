@@ -299,10 +299,10 @@
     if (cur) h += giaiNoiBo(cur, true);
     else h += '<div class="card empty">Chưa có giải nội bộ.' + (ad ? " Tạo giải ở mục bên dưới." : "") + "</div>";
     if (ad) h += '<details class="card fm"><summary>＋ Tạo giải nội bộ mới</summary>' +
-      f("Tên giải", "text", "gTen", "VD: Giải Mùa Xuân 2027") + '<div class="grid2">' + f("Ngày vòng 1 (thứ 7)", "date", "gTu") + f("Số vòng", "number", "gVong", "", "12") + "</div>" +
+      f("Tên giải", "text", "gTen", "VD: Giải Mùa Xuân 2027") + '<div class="grid2">' + f("Ngày vòng 1 (Chủ nhật)", "date", "gTu") + f("Số vòng", "number", "gVong", "", "12") + "</div>" +
       '<div class="grid2">' + f("Tên team 1", "text", "gT1", "", G.teamsMacDinh[0]) + f("Tên team 2", "text", "gT2", "", G.teamsMacDinh[1]) + "</div>" +
       '<div class="grid2">' + f("Áo team 1", "text", "gA1", "trắng") + f("Áo team 2", "text", "gA2", "xanh") + "</div>" +
-      '<div class="muted" style="font-size:12.5px;margin-top:8px">App tự xếp lịch mỗi thứ 7 một vòng. Sau khi tạo, lập danh sách cặp rồi bốc thăm chia team.</div><button class="btn" id="gTao">Tạo giải và xếp lịch</button></details>';
+      '<div class="muted" style="font-size:12.5px;margin-top:8px">App tự xếp lịch mỗi Chủ nhật một vòng. Sau khi tạo, lập danh sách cặp rồi bốc thăm chia team.</div><button class="btn" id="gTao">Tạo giải và xếp lịch</button></details>';
     h += '<div class="card"><h2>🤝 Giao hữu</h2>' + (G.giaoHuu.length ? '<ul class="list">' + G.giaoHuu.map(function (x) {
       return '<li><div class="who"><b>vs ' + esc(x.doiThu) + "</b><span>" + esc(x.ngayVN + " · " + x.gio.replace(":", "h") + (x.san ? " · " + x.san : "") + (x.ghiChu ? " · " + x.ghiChu : "")) + "</span></div>" +
         (x.kq ? '<b style="font-size:18px;color:#0A2E52">' + esc(x.kq) + "</b>" : x.sapToi ? '<span class="pill warn">Sắp đá</span>' : '<span class="pill">Chưa có KQ</span>') + "</li>";
@@ -324,7 +324,7 @@
       var pct = g.tongTran ? Math.round(g.daDa * 100 / g.tongTran) : 0, x = "";
       x += (chinh ? '<div class="card">' : "<div>") + '<div class="row"><span class="lbl">🏟️ Giải nội bộ</span><span class="sp"></span>' + pill(g.trangThai) + "</div>" +
         '<div class="big" style="font-size:22px;margin-top:6px">' + esc(g.ten) + "</div>" +
-        '<div class="muted">' + esc(ngayVN(g.tu)) + " – " + esc(ngayVN(g.den)) + " · " + g.soVong + " vòng (thứ 7 hằng tuần)</div>" +
+        '<div class="muted">' + esc(ngayVN(g.tu)) + " – " + esc(ngayVN(g.den)) + " · " + g.soVong + " vòng (Chủ nhật hằng tuần)</div>" +
         '<div class="prog" style="margin-top:10px"><i style="width:' + pct + '%"></i></div><div class="muted" style="font-size:12.5px;margin-top:4px">Đã đá ' + g.daDa + "/" + g.tongTran + " vòng</div>";
       if (chinh) {
         x += '<div class="teams2">' + g.teams.map(function (tm, i) {
@@ -431,11 +431,11 @@
 
   function veDiemDanh(el) {
     var x = S.d.tran, vi = S.d.vi, me = S.d.me;
-    if (!x) { el.innerHTML = '<div class="card empty">Chưa có lịch thi đấu. Vote mở lúc 10h sáng thứ 3 hằng tuần.</div>'; return; }
+    if (!x) { el.innerHTML = '<div class="card empty">Chưa có lịch thi đấu. Vote mở lúc 10h sáng thứ 2 hằng tuần.</div>'; return; }
     var t = x.tran, toi = x.toi || {}, lech = Date.now() - x.gioServer, now = function () { return Date.now() - lech; };
     var myTeam = me.Team || "", TEAMS = t.teams || S.d.cauHinh.teams || ["Team 1", "Team 2"];
     var st = t.trangThai === "Hủy" ? "Trận này đã hủy" : t.trangThai === "Đã chốt" ? "Đã chốt điểm danh" :
-      t.trangThai === "Khóa" || now() > t.khoaMs ? "Đã khóa vote" : "Khóa vote sau <b id='cd'>" + demNguoc(t.khoaMs - now()) + "</b> (21h thứ 6)";
+      t.trangThai === "Khóa" || now() > t.khoaMs ? "Đã khóa vote" : "Khóa vote sau <b id='cd'>" + demNguoc(t.khoaMs - now()) + "</b> (21h thứ 7)";
     var h = '<div class="hero"><div class="lbl" style="color:#1CA39E">' + (t.homNay ? "HÔM NAY" : "TRẬN SẮP TỚI") + (t.noiBo ? (t.tenGiai ? " · " + esc(t.tenGiai.toUpperCase()) + (t.vong ? " · VÒNG " + t.vong : "") : "") : " · " + esc((t.loai === "Giao hữu" ? "GIAO HỮU" : t.tenGiai).toUpperCase())) + '</div><div class="when">' + esc(t.ngayVN) + " · " + esc(t.bongLan.replace(":", "h")) + '</div><div class="where">📍 ' + esc(t.san || "Sân chưa chốt") + (t.coGps ? " · check-in trước " + esc(t.hanCheckin.slice(0, 5).replace(":", "h")) : "") + "</div>" +
       (!t.noiBo ? '<div class="kits"><div class="kit me"><b>Ocean City</b> ⚔️ ' + esc(t.doiThu || "Đối thủ") + "</div></div>" : '<div class="kits">' + TEAMS.map(function (tm, i) { var lg = (S.d.cauHinh.logos || [])[i]; return '<div class="kit' + (myTeam === tm ? " me" : "") + '">' + (lg ? '<img class="tlogo" src="' + esc(lg) + '" alt="">' : "") + "<b>" + esc(tm) + "</b> · áo " + esc((i ? t.ao2 : t.ao1) || "chưa chốt") + "</div>"; }).join("") + "</div>") +
       '<div class="st">' + st + "</div></div>";
@@ -743,7 +743,7 @@
       '<div class="field"><label>Người / team vi phạm</label><select id="doiTuong"></select></div>' +
       '<div class="field"><label>Ảnh bằng chứng (nếu có)</label><input type="file" id="anh" accept="image/*" capture="environment"><img id="prev" class="photo-prev" hidden alt="Ảnh vừa chụp"></div>' +
       '<div class="field"><label>Ghi chú</label><input type="text" id="ghiChu" maxlength="200" placeholder="VD: mặc áo đỏ, phút 30…"></div>' +
-      '<button class="btn" id="ghi">Ghi lỗi</button><div class="muted" style="margin-top:8px">' + (ch.thuNghiem ? "🧪 Đang chạy thử: lỗi chỉ lưu ở tab VI PHẠM, không vào sổ SAO ĐỎ, không tính phạt." : "Lỗi chờ chốt đến 19h thứ 7 rồi tự vào sổ SAO ĐỎ. Mọi lỗi nội quy đồng giá 50k/lỗi. Lỗi thi đấu, thẻ vàng, thẻ đỏ chỉ ghi nhận, không phạt (0đ).") + "</div></div>";
+      '<button class="btn" id="ghi">Ghi lỗi</button><div class="muted" style="margin-top:8px">' + (ch.thuNghiem ? "🧪 Đang chạy thử: lỗi chỉ lưu ở tab VI PHẠM, không vào sổ SAO ĐỎ, không tính phạt." : "Lỗi chờ chốt đến 19h Chủ nhật rồi tự vào sổ SAO ĐỎ. Mọi lỗi nội quy đồng giá 50k/lỗi. Lỗi thi đấu, thẻ vàng, thẻ đỏ chỉ ghi nhận, không phạt (0đ).") + "</div></div>";
     h += '<div class="card"><h2>Vi phạm trận này<span class="r">' + (x.loi || []).filter(function (l) { return l.trangThai !== "Hủy"; }).length + " lỗi</span></h2><ul class=\"list\">" +
       (x.loi || []).map(function (l) {
         var huy = l.trangThai === "Chờ chốt" || l.trangThai === "Team – chia cuối mùa";
@@ -807,7 +807,7 @@
       (t.trangThai === "Hủy" ? '<button class="btn ghost" id="moLai">Mở lại trận</button>' : t.trangThai !== "Đã chốt" ? '<button class="btn ghost" id="huyTran">Hủy trận (nghỉ tuần này)</button><button class="btn gold" id="chot">Chốt trận ngay (ghi lỗi vào SAO ĐỎ)</button>' : "") + "</div>";
   }
   function adminTaoTran() {
-    return '<div class="card"><h2>Tạo trận khác</h2><div class="muted">Bình thường app tự tạo trận thứ 7 lúc 10h thứ 3. Dùng mục này cho trận bù, giao hữu.</div><div class="field"><input type="date" id="ngayMoi"></div><button class="btn ghost" id="taoTran">Tạo trận</button></div>';
+    return '<div class="card"><h2>Tạo trận khác</h2><div class="muted">Bình thường app tự tạo trận Chủ nhật lúc 10h thứ 2. Dùng mục này cho trận bù, giao hữu.</div><div class="field"><input type="date" id="ngayMoi"></div><button class="btn ghost" id="taoTran">Tạo trận</button></div>';
   }
   function adminTv() {
     return '<div class="card"><h2>Thành viên</h2><div class="field"><select id="tvSel"><option value="">— Chọn thành viên để sửa —</option></select></div><div id="tvForm"></div></div>';
