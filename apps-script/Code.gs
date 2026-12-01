@@ -3526,6 +3526,9 @@ var APP_API = {
 
 
 
+  /** File PDF danh sách đăng ký thi đấu (ảnh 3x4 + họ tên, ngày sinh, số áo, vị trí). Trả về link PDF. */
+  inDanhSachGiai: { quyen: "admin", run: function (req) { return appPdfDangKy_(String(req.tieuDe || "")); } },
+
   thanhVien: { quyen: "admin", run: function () {
     var ctx = appCtx_();
     return Object.keys(ctx.hs).sort(function (a, b) { return a.localeCompare(b, "vi"); })
@@ -4882,6 +4885,45 @@ APP_COT.PT = ["Mã giải", "Team", "Họ và tên", "Số tiền", "Đã nộp"
 
 
 
+function appPdfDangKy_(tieuDe) {
+  var ctx = appCtx_(), NHOM = { GK: 0, Stu: 1, TV: 2 }, VT = { "Thủ môn": "GK" };
+  var tenCuoi = function (n) { var p = String(n).split(" "); return p[p.length - 1] + " " + p.slice(0, -1).reverse().join(" "); };
+  var ds = Object.keys(ctx.hs).filter(function (n) { var i = ctx.ds.info[n]; return i && !/^left$/i.test(i.status) && !appStr_(ctx.hs[n]["Ngày rời"]); })
+    .map(function (n) { var h = ctx.hs[n], pos = ctx.ds.info[n].pos; return { ten: n, pos: pos, h: h, vt: VT[appViTri_(h, pos)] || appViTri_(h, pos) }; })
+    .sort(function (a, b) { return ((a.pos in NHOM ? NHOM[a.pos] : 2) - (b.pos in NHOM ? NHOM[b.pos] : 2)) || tenCuoi(a.ten).localeCompare(tenCuoi(b.ten), "vi"); });
+  var tg = appFmt_(new Date(), "yyyyMMdd_HHmm"), doc = DocumentApp.create("OCFC_DanhSachDangKy_" + tg), body = doc.getBody();
+  body.setMarginTop(28).setMarginBottom(28).setMarginLeft(28).setMarginRight(28);
+  var t = body.getParagraphs()[0];
+  t.setText("OCEAN CITY FC – DANH SÁCH ĐĂNG KÝ THI ĐẤU").setAlignment(DocumentApp.HorizontalAlignment.CENTER).editAsText().setBold(true).setFontSize(15).setForegroundColor("#0A2E52");
+  body.appendParagraph((tieuDe || GIAI.ten) + " · " + ds.length + " cầu thủ · " + appFmt_(new Date(), "dd/MM/yyyy"))
+    .setAlignment(DocumentApp.HorizontalAlignment.CENTER).editAsText().setBold(false).setFontSize(10).setForegroundColor("#12807C");
+  var COT = 4, table = body.appendTable(), row = null;
+  table.setBorderColor("#E2DED0");
+  ds.forEach(function (x, i) {
+    if (i % COT === 0) row = table.appendTableRow();
+    var cell = row.appendTableCell(), p0 = cell.getChild(0).asParagraph();
+    p0.setAlignment(DocumentApp.HorizontalAlignment.CENTER);
+    var id = appStr_(x.h["Ảnh đại diện"]), ok = false;
+    if (id) { try { p0.appendInlineImage(DriveApp.getFileById(id).getBlob()).setWidth(96).setHeight(128); ok = true; } catch (e) {} }
+    if (!ok) p0.appendText("\n[chưa có ảnh]\n").setFontSize(9).setForegroundColor("#8C938F");
+    var ns = appStr_(x.h["Ngày sinh"]).split("-"), ngay = ns.length === 3 ? ns[2] + "/" + ns[1] + "/" + ns[0] : "";
+    cell.appendParagraph((i + 1) + ". " + x.ten).setAlignment(DocumentApp.HorizontalAlignment.CENTER).editAsText().setBold(true).setFontSize(9.5).setForegroundColor("#1A1D1E");
+    cell.appendParagraph("Số áo " + (appStr_(x.h["Số áo"]) || "—") + " · " + (x.vt || "—")).setAlignment(DocumentApp.HorizontalAlignment.CENTER).editAsText().setBold(false).setFontSize(9).setForegroundColor("#0A2E52");
+    cell.appendParagraph(ngay).setAlignment(DocumentApp.HorizontalAlignment.CENTER).editAsText().setBold(false).setFontSize(9).setForegroundColor("#5A625E");
+    cell.setPaddingTop(6).setPaddingBottom(6).setPaddingLeft(4).setPaddingRight(4).setWidth(130);
+  });
+  if (row) for (var k = row.getNumCells(); k < COT; k++) row.appendTableCell("");
+  if (table.getNumRows() && table.getRow(0).getNumCells() === 0) table.removeRow(0);
+  doc.saveAndClose();
+  var src = DriveApp.getFileById(doc.getId()), folder = DriveApp.getFolderById(REPORT_FOLDER_ID);
+  var pdf = folder.createFile(src.getAs("application/pdf")).setName("OCFC_DanhSachDangKy_" + tg + ".pdf");
+  pdf.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  src.setTrashed(true);
+  return { url: "https://drive.google.com/file/d/" + pdf.getId() + "/view", tai: "https://drive.google.com/uc?export=download&id=" + pdf.getId(), soNguoi: ds.length,
+    thieuAnh: ds.filter(function (x) { return !appStr_(x.h["Ảnh đại diện"]); }).map(function (x) { return nick(x.ten, true); }) };
+}
+/** Chạy tay 1 lần trong trình soạn thảo để cấp quyền Google Docs và thử tạo PDF danh sách đăng ký. */
+function xemThuPdfDangKy() { Logger.log(JSON.stringify(appPdfDangKy_(""))); }
 function appViTri_(h, pos) {
   var v = appStr_((h || {})["Vị trí đá"]); if (v) return v;
   var p = String(pos || "").toUpperCase().replace(/\s/g, "");

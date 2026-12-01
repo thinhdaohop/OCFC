@@ -863,7 +863,7 @@
       run(this, api("suaThanhVien", o), "Đã lưu " + m.nick).then(function (r) { var i = S.tv.indexOf(m); S.tv[i] = r; veTvForm(r); }).catch(function () {});
     };
   }
-  /** Trang in danh sách đăng ký thi đấu: ảnh 3x4, họ tên, ngày sinh, số áo, vị trí. Mở tab mới › In › Lưu PDF. */
+  /** Danh sách đăng ký thi đấu: hiện ngay trong app (không mở cửa sổ mới) · In trực tiếp · hoặc nhờ máy chủ tạo file PDF. */
   function inDanhSachDangKy(ds) {
     var VT = { "Thủ môn": "GK" }, NHOM = { GK: 0, Stu: 1, TV: 2 };
     var tenCuoi = function (n) { var p = String(n).split(" "); return p[p.length - 1] + " " + p.slice(0, -1).reverse().join(" "); };
@@ -873,17 +873,24 @@
     var ngay = function (s) { var x = String(s || "").split("-"); return x.length === 3 ? x[2] + "/" + x[1] + "/" + x[0] : (s || ""); };
     var the = L.map(function (m, i) {
       var vt = m["Vị trí đá"] || m.viTriDa || ""; vt = VT[vt] || vt;
-      return '<div class="c"><div class="ph">' + (m["Ảnh đại diện"] ? '<img src="' + anhUrl(m["Ảnh đại diện"], 600) + '">' : "<span>Chưa có ảnh</span>") + '</div><div class="so">' + esc(m["Số áo"] || "") + '</div><b>' + (i + 1) + ". " + esc(m.ten) + "</b><small>" + esc(ngay(m["Ngày sinh"])) + " · " + esc(vt) + "</small></div>";
+      return '<div class="dk-c"><div class="dk-ph">' + (m["Ảnh đại diện"] ? '<img src="' + esc(anhUrl(m["Ảnh đại diện"], 600)) + '" alt="">' : "<span>Chưa có ảnh</span>") + '</div><div class="dk-so">' + esc(m["Số áo"] || "") +
+        "</div><b>" + (i + 1) + ". " + esc(m.ten) + "</b><small>" + esc(ngay(m["Ngày sinh"])) + " · " + esc(vt) + "</small></div>";
     }).join("");
-    var w = window.open("", "_blank"); if (!w) return toast("Trình duyệt chặn cửa sổ mới – cho phép popup rồi thử lại", true);
-    w.document.write('<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Danh sách đăng ký thi đấu – Ocean City FC</title><style>' +
-      'body{font-family:"Be Vietnam Pro",Arial,sans-serif;margin:0;padding:18px;color:#1A1D1E;background:#fff}h1{margin:0;color:#0A2E52;font-size:22px}p{margin:4px 0 14px;color:#12807C;font-weight:600}' +
-      '.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}.c{border:1px solid #E2DED0;border-radius:10px;padding:8px;text-align:center;position:relative;break-inside:avoid}' +
-      '.ph{aspect-ratio:3/4;background:#EFEDE2;border-radius:6px;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#8C938F;font-size:12px}.ph img{width:100%;height:100%;object-fit:cover}' +
-      '.so{position:absolute;top:12px;right:12px;background:#0A2E52;color:#fff;font-weight:800;border-radius:6px;padding:2px 7px;font-size:13px}b{display:block;margin-top:6px;font-size:13px}small{color:#5A625E;font-size:12px}' +
-      '.pr{margin:0 0 14px;padding:10px 16px;border:0;border-radius:8px;background:#1CA39E;color:#fff;font-weight:700;font-size:15px}@media print{.pr{display:none}body{padding:0}}</style></head><body>' +
-      '<button class="pr" onclick="print()">🖨️ In / Lưu PDF</button><h1>OCEAN CITY FC – DANH SÁCH ĐĂNG KÝ THI ĐẤU</h1><p>' + L.length + " cầu thủ · " + new Date().toLocaleDateString("vi-VN") + '</p><div class="g">' + the + "</div></body></html>");
-    w.document.close();
+    var cu = document.getElementById("inDs"); if (cu) cu.remove();
+    var box = document.createElement("div"); box.id = "inDs";
+    box.innerHTML = '<div class="dk-bar"><button class="btn sm gold" id="dkPdf">📄 Tạo file PDF</button><button class="btn sm ghost" id="dkIn">🖨️ In</button><button class="btn sm ghost" id="dkDong">✕ Đóng</button></div>' +
+      '<div id="dkLink"></div><h1>OCEAN CITY FC – DANH SÁCH ĐĂNG KÝ THI ĐẤU</h1><p>' + L.length + " cầu thủ · " + new Date().toLocaleDateString("vi-VN") + '</p><div class="dk-g">' + the + "</div>";
+    document.body.appendChild(box); document.body.classList.add("dk-mo"); window.scrollTo(0, 0);
+    document.getElementById("dkDong").onclick = function () { box.remove(); document.body.classList.remove("dk-mo"); };
+    document.getElementById("dkIn").onclick = function () { try { window.print(); } catch (e) { toast("Máy này không in trực tiếp được – dùng nút Tạo file PDF", true); } };
+    document.getElementById("dkPdf").onclick = function () {
+      var b = this, lk = document.getElementById("dkLink");
+      lk.innerHTML = '<div class="muted">⏳ Đang tạo PDF (khoảng 10–30 giây)…</div>';
+      run(b, api("inDanhSachGiai", {}), "Đã tạo PDF ✅").then(function (r) {
+        lk.innerHTML = '<div class="banner ok"><b>📄 File PDF đã sẵn sàng</b><a href="' + esc(r.url) + '" target="_blank" rel="noopener">Mở / tải PDF</a>' +
+          (r.thieuAnh && r.thieuAnh.length ? '<div style="margin-top:4px">Còn thiếu ảnh: ' + esc(r.thieuAnh.join(", ")) + "</div>" : "") + "</div>";
+      }).catch(function (e) { lk.innerHTML = '<div class="err">' + esc(e.message || "Chưa tạo được PDF") + "</div>"; });
+    };
   }
   function anhUrl(id, w) { return "https://drive.google.com/thumbnail?id=" + encodeURIComponent(id) + "&sz=w" + (w || 400); }
   /** Cắt giữa theo tỉ lệ 3:4 (ảnh thẻ), tối đa 600×800, JPEG. */
