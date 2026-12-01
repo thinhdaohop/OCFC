@@ -4894,7 +4894,9 @@ function appPdfDangKy_(tieuDe) {
   var tg = appFmt_(new Date(), "yyyyMMdd_HHmm"), doc = DocumentApp.create("OCFC_DanhSachDangKy_" + tg), body = doc.getBody();
   body.setMarginTop(28).setMarginBottom(28).setMarginLeft(28).setMarginRight(28);
   var t = body.getParagraphs()[0];
-  t.setText("OCEAN CITY FC – DANH SÁCH ĐĂNG KÝ THI ĐẤU").setAlignment(DocumentApp.HorizontalAlignment.CENTER).editAsText().setBold(true).setFontSize(15).setForegroundColor("#0A2E52");
+  t.setText("OCEAN CITY FC – DANH SÁCH ĐĂNG KÝ THI ĐẤU");   // setText không trả về đoạn → gọi tách
+  t.setAlignment(DocumentApp.HorizontalAlignment.CENTER);
+  t.editAsText().setBold(true).setFontSize(15).setForegroundColor("#0A2E52");
   body.appendParagraph((tieuDe || GIAI.ten) + " · " + ds.length + " cầu thủ · " + appFmt_(new Date(), "dd/MM/yyyy"))
     .setAlignment(DocumentApp.HorizontalAlignment.CENTER).editAsText().setBold(false).setFontSize(10).setForegroundColor("#12807C");
   var COT = 4, table = body.appendTable(), row = null;
