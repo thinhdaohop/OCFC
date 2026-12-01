@@ -662,21 +662,26 @@
     if (!v) { el.innerHTML = '<div class="card empty">Bạn chưa có trong sổ quỹ tab 2026. Nhờ Thủ quỹ kiểm tra.</div>'; return; }
     var h = "";
     if (v.hanChe) h += '<div class="banner ' + (v.hanChe.muc === "CAM" ? "bad" : "warn") + '"><b>' + (v.hanChe.muc === "CAM" ? "⛔ Đang bị cấm thi đấu" : "⚠️ Đang bị hạn chế: vào sân từ phút 46") + "</b>" + esc(v.hanChe.lyDo) + ". Đóng xong là tự gỡ.</div>";
-    else if (!v.quy && !v.phat && !v.theDoi) h += '<div class="banner ok"><b>✅ Bạn không nợ gì</b>Quỹ T' + v.m + " đã đóng, không nợ phạt. Uy tín!</div>";
-    h += '<div class="card"><h2>Quỹ năm 2026<span class="r">' + vnd(v.rate) + '/tháng</span></h2><div class="months">';
+    else if (!v.quy && !v.phat && !v.theDoi && !v.giai) h += '<div class="banner ok"><b>✅ Bạn không nợ gì</b>Quỹ quý này đã đóng, không nợ phạt. Uy tín!</div>';
+    var tenQ = function (s) { return s === 12 ? "T12–T2" : "T" + s + "–T" + (s + 2); }, qn = v.quy && v.quy.thang ? v.quy.thang : [];
+    h += '<div class="card"><h2>Quỹ năm 2026<span class="r">' + vnd(v.rate) + '/quý</span></h2><div class="months">';
     for (var k = 1; k <= 12; k++) {
-      var cls = v.thang[k - 1] ? "paid" : (v.noCu.indexOf(k) !== -1 || (k === v.m && v.nay)) ? "owe" : "";
+      var cls = v.thang[k - 1] ? "paid" : (v.noCu.indexOf(k) !== -1 || qn.indexOf(k) !== -1) ? "owe" : "";
       h += '<div class="mo ' + cls + (k === v.m ? " now" : "") + '">T' + k + "</div>";
     }
     h += '</div><div class="legend"><span><i style="background:#0A2E52"></i>Đã đóng</span><span><i style="background:#FBF3DF;outline:1px solid #C5A059"></i>Cần đóng</span><span><i style="background:#EFEDE2"></i>Chưa tới / miễn</span></div>' +
-      (v.nay && v.day <= 10 ? '<div class="muted" style="margin-top:10px">Hạn đóng quỹ T' + v.m + ": hết ngày 10.</div>" : "") + "</div>";
-    if (v.quy || v.phat || v.tamUng || v.theDoi) {
-      h += '<div class="card"><h2>Đang nợ</h2>' + (v.quy ? '<div class="debt"><span>Quỹ T' + v.quy.thang.join(", T") + "</span><b>" + vnd(v.quy.tien) + "</b></div>" : "") +
+      (v.nay && v.day <= 10 ? '<div class="muted" style="margin-top:10px">Hạn đóng quỹ quý này: hết ngày 10.</div>' : "") +
+      '<div class="muted" style="margin-top:8px;font-size:12.5px">Quỹ đóng theo quý: T12–T2 · T3–T5 · T6–T8 · T9–T11.' + (v.dongDan ? " Đã đóng dần " + vnd(v.dongDan) + "." : "") + "</div></div>";
+    if (v.phiGiai) h += '<div class="card"><h2>🏆 ' + esc(v.tenGiai || "Phí giải") + '<span class="r">' + vnd(v.phiGiai) + '</span></h2><div class="prog"><i style="width:' + Math.round(100 * (v.phiGiai - v.giai) / v.phiGiai) + '%"></i></div>' +
+      '<div class="row" style="margin-top:8px"><span class="muted">' + (v.giai ? "Còn thiếu " + vnd(v.giai) : "Đã đóng đủ phí giải 👏") + '</span><span class="sp"></span><b style="color:#0A2E52">' + vnd(v.phiGiai - v.giai) + "</b></div></div>";
+    if (v.quy || v.phat || v.tamUng || v.theDoi || v.giai) {
+      h += '<div class="card"><h2>Đang nợ</h2>' + (v.giai ? '<div class="debt"><span>Phí giải Tứ Hùng</span><b>' + vnd(v.giai) + "</b></div>" : "") + (v.quy ? '<div class="debt"><span>Quỹ quý ' + v.quy.thang.map(tenQ).join(", ") + "</span><b>" + vnd(v.quy.tien) + "</b></div>" : "") +
         (v.phat ? '<div class="debt"><span>Phạt Sao đỏ</span><b>' + vnd(v.phat) + "</b></div>" : "") +
         (v.theDoi ? '<div class="debt"><span>Phạt thẻ team (chia cuối mùa)</span><b>' + vnd(v.theDoi) + "</b></div>" : "") +
         (v.tamUng ? '<div class="debt"><span>Tạm ứng chưa hoàn</span><b>' + vnd(v.tamUng) + "</b></div>" : "") + "</div>";
     }
-    if (v.quy) h += qrCard("Đóng quỹ T" + v.quy.thang.join(", T"), v.quy.tien, v.quy.nd, v);
+    if (v.giaiQr) h += qrCard("Phí giải Tứ Hùng", v.giaiQr.tien, v.giaiQr.nd, v);
+    if (v.quy) h += qrCard("Đóng quỹ quý " + v.quy.thang.map(tenQ).join(", "), v.quy.tien, v.quy.nd, v);
     if (v.phatQr) h += qrCard("Nộp phạt Sao đỏ", v.phatQr.tien, v.phatQr.nd, v);
     if (v.theDoiQr) h += qrCard("Phạt thẻ team", v.theDoiQr.tien, v.theDoiQr.nd, v);
     h += '<div class="card"><h2>Tài khoản quỹ</h2><div class="debt"><span>Ngân hàng</span><b>' + esc(v.nganHang) + '</b></div><div class="debt"><span>Số tài khoản</span><b>' + esc(v.stk) + '</b></div><div class="debt"><span>Chủ tài khoản</span><b>' + esc(v.chuTk) + "</b></div>" +
