@@ -3534,8 +3534,9 @@ var APP_API = {
 
   thanhVien: { quyen: "admin", run: function () {
     var ctx = appCtx_();
+    var chon = appChonDangKy_();
     return Object.keys(ctx.hs).sort(function (a, b) { return a.localeCompare(b, "vi"); })
-      .map(function (n) { return appHoSoView_(n, ctx.hs[n], ctx, true); });
+      .map(function (n) { var o = appHoSoView_(n, ctx.hs[n], ctx, true); if (chon) o.dangKy = !!chon[n]; return o; });
   } },
 
 
@@ -4900,17 +4901,22 @@ APP_COT.PT = ["Mã giải", "Team", "Họ và tên", "Số tiền", "Đã nộp"
 function appDsDangKyGiai_() {
   var ctx = appCtx_(), NHOM = { GK: 0, Stu: 1, TV: 2 }, VT = { "Thủ môn": "GK" };
   var tenCuoi = function (n) { var p = String(n).split(" "); return p[p.length - 1] + " " + p.slice(0, -1).reverse().join(" "); };
-  var chon = null, sh = appSs_().getSheetByName(GIAI.tab);
-  if (sh) {
-    var v = sh.getDataRange().getValues(), h = v[0].map(function (x) { return normalize(x).trim(); }), cT = h.indexOf("ho va ten"), cD = h.indexOf("dang ky");
-    if (cT >= 0 && cD >= 0) { var m = {}; for (var r = 1; r < v.length; r++) if (/^(x|co|1|v|yes|true)$/.test(normalize(v[r][cD]).trim())) m[String(v[r][cT]).trim()] = 1; if (Object.keys(m).length) chon = m; }
-  }
+  var chon = appChonDangKy_();
   var uuTien = function (n) { return n === GIAI.doiTruong ? 0 : n === GIAI.doiPho ? 1 : 2; };
   var ds = Object.keys(ctx.hs).filter(function (n) { var i = ctx.ds.info[n]; return i && !/^left$/i.test(i.status) && !appStr_(ctx.hs[n]["Ngày rời"]) && (!chon || chon[n]); })
     .map(function (n) { var h = ctx.hs[n], pos = ctx.ds.info[n].pos, vt = appViTri_(h, pos); return { ten: n, pos: pos, h: h, vt: VT[vt] || vt }; })
     .sort(function (a, b) { return (uuTien(a.ten) - uuTien(b.ten)) || ((a.pos in NHOM ? NHOM[a.pos] : 2) - (b.pos in NHOM ? NHOM[b.pos] : 2)) || tenCuoi(a.ten).localeCompare(tenCuoi(b.ten), "vi"); });
   var n = GIAI.soSuat > 0 ? GIAI.soSuat : ds.length;
   return { ds: ds.slice(0, n), boRa: ds.slice(n).map(function (x) { return x.ten; }), coChon: !!chon, soO: GIAI.soSuat > 0 ? GIAI.soSuat : ds.length };
+}
+
+/** Cột "Đăng ký" (tab PHÍ GIẢI): tên → 1 cho người được đánh dấu x / có. Không ai đánh dấu → null (lấy tất cả). */
+function appChonDangKy_() {
+  var sh = appSs_().getSheetByName(GIAI.tab); if (!sh) return null;
+  var v = sh.getDataRange().getValues(), h = v[0].map(function (x) { return normalize(x).trim(); }), cT = h.indexOf("ho va ten"), cD = h.indexOf("dang ky");
+  if (cT < 0 || cD < 0) return null;
+  var m = {}; for (var r = 1; r < v.length; r++) if (/^(x|co|1|v|yes|true)$/.test(normalize(v[r][cD]).trim())) m[String(v[r][cT]).trim()] = 1;
+  return Object.keys(m).length ? m : null;
 }
 
 /** PDF A4 dọc (Google Slides): nền trắng ngà, logo góc trái, tiêu đề, đội trưởng/đội phó, 25 ô ảnh (12 + 13).

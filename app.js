@@ -881,7 +881,8 @@
     var VT = { "Thủ môn": "GK" }, NHOM = { GK: 0, Stu: 1, TV: 2 }, G = (S.d.cauHinh || {}).giaiDk || { ten: "Cúp Tứ Hùng YMY Mùa Ấm 2026", doiTruong: "Nguyễn Đức Thắng", doiPho: "Đào Hợp Thịnh", soSuat: 0 };
     var tenCuoi = function (n) { var p = String(n).split(" "); return p[p.length - 1] + " " + p.slice(0, -1).reverse().join(" "); };
     var uu = function (n) { return n === G.doiTruong ? 0 : n === G.doiPho ? 1 : 2; };
-    var L = ds.filter(function (m) { return !/^left$/i.test(m.trangThai) && !m["Ngày rời"]; }).sort(function (a, b) {
+    var coChon = ds.some(function (m) { return m.dangKy === true; });
+    var L = ds.filter(function (m) { return !/^left$/i.test(m.trangThai) && !m["Ngày rời"] && (!coChon || m.dangKy); }).sort(function (a, b) {
       var na = a.viTri in NHOM ? NHOM[a.viTri] : 2, nb = b.viTri in NHOM ? NHOM[b.viTri] : 2;
       return (uu(a.ten) - uu(b.ten)) || (na - nb) || tenCuoi(a.ten).localeCompare(tenCuoi(b.ten), "vi"); });
     var cap = G.soSuat > 0 ? G.soSuat : L.length, boRa = L.slice(cap); L = L.slice(0, cap);
