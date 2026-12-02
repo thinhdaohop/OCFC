@@ -4954,11 +4954,11 @@ function appPdfDangKy_() {
 
   // ---- đầu trang 1 ----
   var M = 34;
-  try { anhVua(s1, UrlFetchApp.fetch(APP_LINK.replace(/\/?$/, "/") + "logo.png").getBlob(), M, 26, 78, 78); } catch (e) {}
+  try { anhVua(s1, UrlFetchApp.fetch(APP_LINK.replace(/\/?$/, "/") + "logo-full.png").getBlob(), M - 4, 20, 96, 86); } catch (e) {}   // logo có chữ OCEAN CITY FC
   chu(s1, "DANH SÁCH ĐĂNG KÝ THI ĐẤU", M + 70, 30, W - 2 * (M + 70), 34, 22, C.xanh, true);
-  chu(s1, GIAI.ten, M + 70, 64, W - 2 * (M + 70), 18, 11, C.ngoc, false);
+  chu(s1, GIAI.ten.toUpperCase(), M + 70, 64, W - 2 * (M + 70), 18, 11, C.ngoc, true);
   hop(s1, SlidesApp.ShapeType.RECTANGLE, W / 2 - 40, 88, 80, 2.5, C.ngoc, null);
-  var tdp = chu(s1, "Đội trưởng: " + GIAI.doiTruong + "\nĐội phó: " + GIAI.doiPho, M, 100, W - 2 * M, 34, 11, C.xanh, false);
+  var tdp = chu(s1, "Đội trưởng: " + GIAI.doiTruong + "\nĐội phó: " + GIAI.doiPho, W / 2, 100, W / 2 - M, 34, 11, C.xanh, false, SlidesApp.ParagraphAlignment.END);   // căn lề phải
   ["Đội trưởng:", "Đội phó:"].forEach(function (k) { var f = tdp.getText().find(k); f.forEach(function (r) { r.getTextStyle().setBold(true); }); });
 
   // ---- lưới ô ----

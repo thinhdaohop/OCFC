@@ -895,7 +895,7 @@
     var cu = document.getElementById("inDs"); if (cu) cu.remove();
     var box = document.createElement("div"); box.id = "inDs";
     box.innerHTML = '<div class="dk-bar"><button class="btn sm gold" id="dkPdf">📄 Tạo file PDF</button><button class="btn sm ghost" id="dkIn">🖨️ In</button><button class="btn sm ghost" id="dkDong">✕ Đóng</button></div>' +
-      '<div id="dkLink"></div><div class="dk-hd"><img src="logo.png" alt=""><div><h1>DANH SÁCH ĐĂNG KÝ THI ĐẤU</h1><p>' + esc(G.ten) + '</p></div></div>' +
+      '<div id="dkLink"></div><div class="dk-hd"><img src="logo-full.png" alt=""><div><h1>DANH SÁCH ĐĂNG KÝ THI ĐẤU</h1><p>' + esc(String(G.ten).toUpperCase()) + '</p></div></div>' +
       '<div class="dk-bch"><div><b>Đội trưởng:</b> ' + esc(G.doiTruong) + '</div><div><b>Đội phó:</b> ' + esc(G.doiPho) + "</div></div>" +
       (boRa.length ? '<div class="muted" style="font-size:12.5px;margin-bottom:8px">Ngoài ' + cap + " suất: " + esc(boRa.map(function (m) { return m.nick; }).join(", ")) + "</div>" : "") + '<div class="dk-g">' + the + "</div>";
     document.body.appendChild(box); document.body.classList.add("dk-mo"); window.scrollTo(0, 0);
