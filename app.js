@@ -708,6 +708,7 @@
       (me["Ảnh đại diện"] ? "" : '<div class="banner warn" style="margin:12px 0 0"><b>📷 Thêm ảnh đại diện</b>Bấm vào ô tròn để chụp/chọn ảnh chân dung rõ mặt (dùng cho hồ sơ đăng ký giải).</div>') + "</div>";
     h += '<div class="card"><h2>Thông tin cá nhân</h2>' +
       f("Biệt danh", "text", me["Biệt danh"]) + '<div class="grid2">' + f("Số áo", "tel", me["Số áo"]) + f("Size áo", "text", me["Size áo"], "S, M, L, XL…") + "</div>" +
+      '<div class="muted" style="font-size:12.5px;margin:-4px 0 8px" id="soAoMsg"></div>' +
       f("SĐT", "tel", me["SĐT"]) + f("Ngày sinh", "date", me["Ngày sinh"]) +
       '<div class="grid2"><div class="field"><label>Vị trí đá</label><select data-k="Vị trí đá"><option value="">— Chọn —</option>' + (S.d.cauHinh.viTri || []).map(function (v) { return "<option" + ((me["Vị trí đá"] || me.viTriDa) === v ? " selected" : "") + ">" + v + "</option>"; }).join("") + "</select></div>" +
       '<div class="field"><label>Trình độ tự nhận (1–' + (S.d.cauHinh.mucMax || 10) + ')</label><select data-k="Trình độ tự nhận"><option value="">—</option>' + Array.from({ length: S.d.cauHinh.mucMax || 10 }, function (_, i) { return '<option' + (String(me["Trình độ tự nhận"]) === String(i + 1) ? " selected" : "") + ">" + (i + 1) + "</option>"; }).join("") + "</select></div></div>" +
@@ -721,9 +722,19 @@
     function f(lab, type, val, ph, id) {
       return '<div class="field"><label>' + lab + '</label><input type="' + type + '" data-k="' + (id || lab) + '" value="' + esc(val || "") + '"' + (ph ? ' placeholder="' + esc(ph) + '"' : "") + (type === "tel" && /PIN/.test(lab) ? ' inputmode="numeric" maxlength="4"' : "") + "></div>";
     }
+    var soIn = el.querySelector('[data-k="Số áo"]'), soMsg = document.getElementById("soAoMsg");
+    function kiemSo() {
+      var v = soIn.value.trim(), x = v === "" ? null : trungSoAo(v, me.ten);
+      soIn.style.borderColor = x ? "var(--red)" : "";
+      soMsg.innerHTML = x ? '<b style="color:var(--red)">⚠️ Số ' + esc(String(+v)) + " đang là của " + esc(x.nick) + ", chọn số khác nhé</b>" :
+        "Số đã có người: " + esc(dsSoAo(me.ten));
+      return !x;
+    }
+    soIn.oninput = kiemSo; kiemSo();
     document.getElementById("luuHs").onclick = function () {
+      if (!kiemSo()) return toast("Số áo bị trùng, chọn số khác nhé", true);
       var o = {}; ["Biệt danh", "Số áo", "Size áo", "SĐT", "Ngày sinh", "Vị trí đá", "Trình độ tự nhận"].forEach(function (k) { o[k] = el.querySelector('[data-k="' + k + '"]').value; });
-      run(this, api("luuHoSo", o), "Đã lưu ✅").then(function (r) { Object.assign(S.d.me, r); }).catch(function () {});
+      run(this, api("luuHoSo", o), "Đã lưu ✅").then(function (r) { Object.assign(S.d.me, r); capNhatSoAo(me.ten, r["Số áo"], me.nick); kiemSo(); }).catch(function () {});
     };
     document.getElementById("doiPin").onclick = function () {
       run(this, api("doiPin", { pinCu: el.querySelector('[data-k="pinCu"]').value, pinMoi: el.querySelector('[data-k="pinMoi"]').value }), "Đã đổi PIN ✅")
@@ -858,9 +869,11 @@
       '<button class="btn" id="luuTv">Lưu thành viên</button>';
     chonAnhDaiDien(document.getElementById("avTv"), m.ten, function (id) { m["Ảnh đại diện"] = id; veTvForm(m); });
     document.getElementById("luuTv").onclick = function () {
+      var sv = box.querySelector('[data-f="Số áo"]').value.trim(), tr = sv ? trungSoAo(sv, m.ten) : null;
+      if (tr) return toast("Số áo " + (+sv) + " đang là của " + tr.nick + ", chọn số khác", true);
       var o = { ten2: m.ten, datLaiPin: document.getElementById("resetPin").checked, goThietBi: document.getElementById("goTb").checked };
       box.querySelectorAll("[data-f]").forEach(function (e) { if (e.dataset.f === "Trạng thái") o.trangThai = e.value; else o[e.dataset.f] = e.value; });
-      run(this, api("suaThanhVien", o), "Đã lưu " + m.nick).then(function (r) { var i = S.tv.indexOf(m); S.tv[i] = r; veTvForm(r); }).catch(function () {});
+      run(this, api("suaThanhVien", o), "Đã lưu " + m.nick).then(function (r) { var i = S.tv.indexOf(m); S.tv[i] = r; capNhatSoAo(m.ten, r["Số áo"], m.nick); veTvForm(r); }).catch(function () {});
     };
   }
   /** Danh sách đăng ký thi đấu: hiện ngay trong app (không mở cửa sổ mới) · In trực tiếp · hoặc nhờ máy chủ tạo file PDF. */
@@ -891,6 +904,13 @@
           (r.thieuAnh && r.thieuAnh.length ? '<div style="margin-top:4px">Còn thiếu ảnh: ' + esc(r.thieuAnh.join(", ")) + "</div>" : "") + "</div>";
       }).catch(function (e) { lk.innerHTML = '<div class="err">' + esc(e.message || "Chưa tạo được PDF") + "</div>"; });
     };
+  }
+  /** Số áo đang dùng (từ máy chủ): kiểm tra trùng ngay trên app trước khi lưu. */
+  function trungSoAo(v, ten) { if (!/^\d{1,3}$/.test(v)) return null; var so = String(+v); return ((S.d.cauHinh || {}).soAo || []).filter(function (x) { return x.so === so && x.ten !== ten; })[0] || null; }
+  function dsSoAo(ten) { return ((S.d.cauHinh || {}).soAo || []).filter(function (x) { return x.ten !== ten; }).map(function (x) { return +x.so; }).sort(function (a, b) { return a - b; }).join(", ") || "—"; }
+  function capNhatSoAo(ten, so, nk) {
+    var L = (S.d.cauHinh.soAo = (S.d.cauHinh.soAo || []).filter(function (x) { return x.ten !== ten; }));
+    if (so !== "" && so != null) L.push({ so: String(+so), nick: nk, ten: ten });
   }
   function anhUrl(id, w) { return "https://drive.google.com/thumbnail?id=" + encodeURIComponent(id) + "&sz=w" + (w || 400); }
   /** Cắt giữa theo tỉ lệ 3:4 (ảnh thẻ), tối đa 600×800, JPEG. */

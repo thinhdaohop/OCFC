@@ -3399,7 +3399,7 @@ var APP_API = {
       if (o["Trình độ tự nhận"] && !(+o["Trình độ tự nhận"] >= 1 && +o["Trình độ tự nhận"] <= APP_MUC_MAX)) throw appLoi_("Trình độ từ 1 đến " + APP_MUC_MAX);
       if (o["SĐT"] && !/^[0-9+ .]{8,15}$/.test(o["SĐT"])) throw appLoi_("Số điện thoại chưa đúng");
       if (o["Ngày sinh"] && !/^\d{4}-\d{2}-\d{2}$/.test(o["Ngày sinh"])) throw appLoi_("Ngày sinh chưa đúng");
-      if (o["Số áo"]) appKiemSoAo_(hs, me.ten, o["Số áo"]);
+      if (o["Số áo"]) o["Số áo"] = appKiemSoAo_(hs, me.ten, o["Số áo"]);
       appSua_("HS", h._row, o);
     } finally { l.releaseLock(); }
     var ctx = appCtx_();
@@ -3545,7 +3545,7 @@ var APP_API = {
       if (!h) throw appLoi_("Không thấy " + ten2);
       ["Vai trò", "Team", "Loại", "Ngày vào", "Ngày rời", "Nghỉ từ", "Nghỉ đến", "Ghi chú", "Số áo", "Biệt danh", "SĐT", "Ngày sinh", "Size áo"]
         .forEach(function (c) { if (req[c] != null) o[c] = String(req[c]).trim().slice(0, 120); });
-      if (o["Số áo"]) appKiemSoAo_(hs, ten2, o["Số áo"]);
+      if (o["Số áo"]) o["Số áo"] = appKiemSoAo_(hs, ten2, o["Số áo"]);
       if (req.datLaiPin) o["PIN"] = "";
       if (req.goThietBi) o["Thiết bị"] = "";
       appSua_("HS", h._row, o);
@@ -3563,12 +3563,19 @@ var APP_API = {
 
 
 
+/** Số áo không trùng: "08" = "8"; bỏ qua người đã rời đội (Ngày rời hoặc Left trên tab 2026). Trả về số đã chuẩn hóa. */
 function appKiemSoAo_(hs, ten, so) {
+  so = String(so).trim();
   if (!/^\d{1,3}$/.test(so)) throw appLoi_("Số áo là số từ 0 đến 999");
-  Object.keys(hs).forEach(function (n) {
-    if (n !== ten && appStr_(hs[n]["Số áo"]) === String(so) && !appStr_(hs[n]["Ngày rời"]))
-      throw appLoi_("Số áo " + so + " đang là của " + nick(n, true));
-  });
+  so = String(+so);
+  appSoAoDung_(hs).forEach(function (x) { if (x.ten !== ten && x.so === so) throw appLoi_("Số áo " + so + " đang là của " + x.nick + ". Chọn số khác nhé"); });
+  return so;
+}
+/** Danh sách số áo đang dùng (người còn sinh hoạt). */
+function appSoAoDung_(hs) {
+  hs = hs || appHsMap_(); var info = docDanhSach(appSs_()).info;
+  return Object.keys(hs).filter(function (n) { return appStr_(hs[n]["Số áo"]) !== "" && !appStr_(hs[n]["Ngày rời"]) && !(info[n] && /^left$/i.test(info[n].status)); })
+    .map(function (n) { return { ten: n, nick: nick(n, true), so: String(+appStr_(hs[n]["Số áo"])) }; });
 }
 
 
@@ -5141,5 +5148,6 @@ APP_API.tongQuan.run = function (req, me) {
   var d = appTongQuanGoc_(req, me), g = appGiaiHienTai_();
   d.cauHinh.logos = g ? g.logo : ["", ""];
   d.cauHinh.viTri = APP_VI_TRI; d.cauHinh.mucMax = APP_MUC_MAX;
+  try { d.cauHinh.soAo = appSoAoDung_().map(function (x) { return { so: x.so, nick: x.nick, ten: x.ten }; }); } catch (e) { d.cauHinh.soAo = []; }
   return d;
 };
