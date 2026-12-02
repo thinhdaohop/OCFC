@@ -61,7 +61,8 @@ function tenQuy_(s) { return s === 12 ? "T12–T2" : "T" + s + "–T" + (s + 2);
 /** Phí giải Cúp Tứ Hùng YMY Mùa Ấm 2026 – trừ trước, phần còn lại vào quỹ. Mức từng người: tab PHÍ GIẢI. */
 var GIAI = { ten: "Cúp Tứ Hùng YMY Mùa Ấm 2026", tab: "PHÍ GIẢI", TV: 1000000, GK: 500000,
   doiTruong: "Nguyễn Đức Thắng", doiPho: "Đào Hợp Thịnh",          // in trên danh sách đăng ký thi đấu
-  soSuat: 25, trang1: 12 };                                         // 25 ô: trang 1 = 12, trang 2 = 13
+  soSuat: 25, trang1: 12,
+  mauA4: "1HEfNWMn4Qsfm4F1dWrBPfBA74m4YOL2XKeYPBGFKzpg" };          // file Slides mẫu khổ A4 dọc (thư mục code) – KHÔNG XOÁ                                         // 25 ô: trang 1 = 12, trang 2 = 13
 function phiGiai_(pos) { return (pos === "GK" || pos === "Stu") ? GIAI.GK : GIAI.TV; }
 
 
@@ -4914,12 +4915,12 @@ function appDsDangKyGiai_() {
 /** PDF A4 dọc (Google Slides): nền trắng ngà, logo góc trái, tiêu đề, đội trưởng/đội phó, 25 ô ảnh (12 + 13).
  *  Cần bật dịch vụ nâng cao "Google Slides API" (Dịch vụ › + › Google Slides API). */
 function appPdfDangKy_() {
-  if (typeof Slides === "undefined") throw appLoi_("Chưa bật dịch vụ Google Slides API trong Apps Script (Dịch vụ › + › Google Slides API)");
   var C = { xanh: "#0A2E52", ngoc: "#1CA39E", nga: "#F8F8F1", trang: "#FFFFFF", xam: "#EFEDE2", chu2: "#5A625E" }, FONT = "Be Vietnam Pro";
   var W = 595.28, H = 841.89, L = appDsDangKyGiai_(), ds = L.ds, tg = appFmt_(new Date(), "yyyyMMdd_HHmm");
-  var id = Slides.Presentations.create({ title: "OCFC_DangKyThiDau_" + tg, pageSize: { width: { magnitude: W, unit: "PT" }, height: { magnitude: H, unit: "PT" } } }).presentationId;
+  var mau; try { mau = DriveApp.getFileById(GIAI.mauA4); } catch (e) { throw appLoi_("Không thấy file mẫu A4 \"OCFC_Mau_A4_DanhSachDangKy\" trên Drive – báo Claude tạo lại"); }
+  var id = mau.makeCopy("OCFC_DangKyThiDau_" + tg + " (tạm)").getId();   // sao chép file mẫu A4 → khổ giấy luôn đúng
   var pres = SlidesApp.openById(id), s1 = pres.getSlides()[0];
-  if (Math.abs(pres.getPageWidth() - W) > 2) { DriveApp.getFileById(id).setTrashed(true); throw appLoi_("Không đặt được khổ A4 cho file Slides – báo Claude kiểm tra"); }
+  W = pres.getPageWidth(); H = pres.getPageHeight();
   s1.getPageElements().forEach(function (e) { e.remove(); });
   var s2 = pres.appendSlide(SlidesApp.PredefinedLayout.BLANK);
   s2.getPageElements().forEach(function (e) { e.remove(); });
