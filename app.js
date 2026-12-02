@@ -703,7 +703,7 @@
     var me = S.d.me, cc = me.chuyenCan || {};
     var h = '<div class="card"><div class="prof"><label class="av avp" title="Đổi ảnh đại diện">' + (me["Ảnh đại diện"] ? '<img src="' + esc(anhUrl(me["Ảnh đại diện"], 300)) + '" alt="">' : esc(viet(me.nick))) + '<i>📷</i><input type="file" accept="image/*" id="avIn" hidden></label><div><div class="big" style="font-size:22px">' + esc(me.nick) + '</div><div class="muted">' + esc(me.ten) + "</div>" +
       '<div style="margin-top:6px">' + (me.roles || []).map(function (r) { return '<span class="pill dark">' + esc(r) + "</span> "; }).join("") + (me.Team ? '<span class="pill">' + esc(me.Team) + "</span>" : "") + "</div></div></div>" +
-      '<div class="kv"><div><span>Vị trí</span><b>' + esc(me.viTri || "—") + '</b></div><div><span>Số áo</span><b>' + esc(me["Số áo"] || "—") + "</b></div>" +
+      '<div class="kv"><div><span>Vị trí</span><b>' + esc(({ Stu: "SV" })[me.viTri] || me.viTri || "—") + '</b></div><div><span>Số áo</span><b>' + esc(me["Số áo"] || "—") + "</b></div>" +
       '<div><span>Chuyên cần</span><b>' + (cc.tyLe == null ? "—" : cc.tyLe + "%") + '</b></div><div><span>Số trận có mặt</span><b>' + (cc.tong ? cc.coMat + "/" + cc.tong : "—") + "</b></div></div>" +
       (me["Ảnh đại diện"] ? "" : '<div class="banner warn" style="margin:12px 0 0"><b>📷 Thêm ảnh đại diện</b>Bấm vào ô tròn để chụp/chọn ảnh chân dung rõ mặt (dùng cho hồ sơ đăng ký giải).</div>') + "</div>";
     h += '<div class="card"><h2>Thông tin cá nhân</h2>' +
