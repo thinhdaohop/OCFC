@@ -61,7 +61,7 @@ function tenQuy_(s) { return s === 12 ? "T12–T2" : "T" + s + "–T" + (s + 2);
 /** Phí giải Cúp Tứ Hùng YMY Mùa Ấm 2026 – trừ trước, phần còn lại vào quỹ. Mức từng người: tab PHÍ GIẢI. */
 var GIAI = { ten: "Cúp Tứ Hùng YMY Mùa Ấm 2026", tab: "PHÍ GIẢI", TV: 1000000, GK: 500000,
   doiTruong: "Nguyễn Đức Thắng", doiPho: "Đào Hợp Thịnh",          // in trên danh sách đăng ký thi đấu
-  soSuat: 25, trang1: 12,
+  soSuat: 0, trang1: 12, moiTrang: 16,                               // soSuat 0 = in toàn bộ; chốt 25 người thì đặt 25 (trang 1 = 12, trang sau = 13)
   mauA4: "1HEfNWMn4Qsfm4F1dWrBPfBA74m4YOL2XKeYPBGFKzpg" };          // file Slides mẫu khổ A4 dọc (thư mục code) – KHÔNG XOÁ                                         // 25 ô: trang 1 = 12, trang 2 = 13
 function phiGiai_(pos) { return (pos === "GK" || pos === "Stu") ? GIAI.GK : GIAI.TV; }
 
@@ -4909,7 +4909,8 @@ function appDsDangKyGiai_() {
   var ds = Object.keys(ctx.hs).filter(function (n) { var i = ctx.ds.info[n]; return i && !/^left$/i.test(i.status) && !appStr_(ctx.hs[n]["Ngày rời"]) && (!chon || chon[n]); })
     .map(function (n) { var h = ctx.hs[n], pos = ctx.ds.info[n].pos, vt = appViTri_(h, pos); return { ten: n, pos: pos, h: h, vt: VT[vt] || vt }; })
     .sort(function (a, b) { return (uuTien(a.ten) - uuTien(b.ten)) || ((a.pos in NHOM ? NHOM[a.pos] : 2) - (b.pos in NHOM ? NHOM[b.pos] : 2)) || tenCuoi(a.ten).localeCompare(tenCuoi(b.ten), "vi"); });
-  return { ds: ds.slice(0, GIAI.soSuat), boRa: ds.slice(GIAI.soSuat).map(function (x) { return x.ten; }), coChon: !!chon };
+  var n = GIAI.soSuat > 0 ? GIAI.soSuat : ds.length;
+  return { ds: ds.slice(0, n), boRa: ds.slice(n).map(function (x) { return x.ten; }), coChon: !!chon, soO: GIAI.soSuat > 0 ? GIAI.soSuat : ds.length };
 }
 
 /** PDF A4 dọc (Google Slides): nền trắng ngà, logo góc trái, tiêu đề, đội trưởng/đội phó, 25 ô ảnh (12 + 13).
@@ -4922,9 +4923,9 @@ function appPdfDangKy_() {
   var pres = SlidesApp.openById(id), s1 = pres.getSlides()[0];
   W = pres.getPageWidth(); H = pres.getPageHeight();
   s1.getPageElements().forEach(function (e) { e.remove(); });
-  var s2 = pres.appendSlide(SlidesApp.PredefinedLayout.BLANK);
-  s2.getPageElements().forEach(function (e) { e.remove(); });
-  [s1, s2].forEach(function (s) { s.getBackground().setSolidFill(C.nga); });
+  var soO = L.soO, trangs = [s1];
+  for (var t = 1; t < 1 + Math.ceil(Math.max(0, soO - GIAI.trang1) / GIAI.moiTrang); t++) { var sx = pres.appendSlide(SlidesApp.PredefinedLayout.BLANK); sx.getPageElements().forEach(function (e) { e.remove(); }); trangs.push(sx); }
+  trangs.forEach(function (s) { s.getBackground().setSolidFill(C.nga); });
 
   function chu(s, txt, x, y, w, h, size, mau, dam, canh) {
     var b = s.insertTextBox(txt, x, y, w, h), t = b.getText();
@@ -4975,9 +4976,9 @@ function appPdfDangKy_() {
     chu(s, (so ? "Số áo " + so + " · " : "") + (x0.vt || ""), x + 3, py + PH + 18, CW - 6, 12, 7.5, C.ngoc, true);
     chu(s, ngay, x + 3, py + PH + 30, CW - 6, 12, 7.5, C.chu2, false);
   }
-  for (var k = 0; k < GIAI.soSuat; k++) {
-    var trang2 = k >= GIAI.trang1, kk = trang2 ? k - GIAI.trang1 : k, s = trang2 ? s2 : s1;
-    var y0 = trang2 ? 30 : 146, x = M + (kk % COT) * (CW + GAP), y = y0 + Math.floor(kk / COT) * (CH + GAP);
+  for (var k = 0; k < soO; k++) {
+    var sau = k >= GIAI.trang1, ti = sau ? 1 + Math.floor((k - GIAI.trang1) / GIAI.moiTrang) : 0, kk = sau ? (k - GIAI.trang1) % GIAI.moiTrang : k, s = trangs[ti];
+    var y0 = sau ? 30 : 146, x = M + (kk % COT) * (CW + GAP), y = y0 + Math.floor(kk / COT) * (CH + GAP);
     o(s, x, y, k, ds[k]);
   }
   pres.saveAndClose();
