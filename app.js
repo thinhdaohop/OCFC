@@ -888,7 +888,7 @@
     var ngay = function (s) { var x = String(s || "").split("-"); return x.length === 3 ? x[2] + "/" + x[1] + "/" + x[0] : (s || ""); };
     var the = L.map(function (m, i) {
       var vt = m["Vị trí đá"] || m.viTriDa || ""; vt = VT[vt] || vt;
-      return '<div class="dk-c"><div class="dk-ph">' + (m["Ảnh đại diện"] ? '<img src="' + esc(anhUrl(m["Ảnh đại diện"], 600)) + '" alt="">' : "<span>Chưa có ảnh</span>") + (m["Số áo"] ? '<div class="dk-so">' + esc(m["Số áo"]) + "</div>" : "") +
+      return '<div class="dk-c"><div class="dk-ph">' + (m["Ảnh đại diện"] ? '<img src="' + esc(anhUrl(m["Ảnh đại diện"], 600)) + '" alt="">' : "<span>Chưa có ảnh</span>") + 
         (m.ten === G.doiTruong ? '<div class="dk-c-cap">C</div>' : "") + "</div><b>" + (i + 1) + ". " + esc(m.ten) + "</b><em>" + (m["Số áo"] ? "Số áo " + esc(m["Số áo"]) + " · " : "") + esc(vt) + "</em><small>" + esc(ngay(m["Ngày sinh"])) + "</small></div>";
     }).join("") + new Array(Math.max(0, cap - L.length) + 1).join('<div class="dk-c trong"><div class="dk-ph"></div><b>&nbsp;</b><em>&nbsp;</em><small>&nbsp;</small></div>');
     var cu = document.getElementById("inDs"); if (cu) cu.remove();

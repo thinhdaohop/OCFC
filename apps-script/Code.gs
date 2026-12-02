@@ -4967,8 +4967,7 @@ function appPdfDangKy_() {
     if (!ok) chu(s, "Chưa có ảnh", px, py, PW, PH, 8, C.chu2, false);
     hop(s, SlidesApp.ShapeType.RECTANGLE, px, py, PW, PH, null, C.xanh, 1.25);              // viền ảnh xanh biển sâu
     var so = appStr_(x0.h["Số áo"]);
-    if (so) { var bw = so.length > 2 ? 40 : 34, b = hop(s, SlidesApp.ShapeType.ROUND_RECTANGLE, px + PW - bw - 3, py + 3, bw, 17, C.xanh, null); var t = b.getText(); t.setText(so);
-      t.getTextStyle().setFontFamily(FONT).setFontSize(8.5).setBold(true).setForegroundColor(C.trang); t.getParagraphStyle().setParagraphAlignment(SlidesApp.ParagraphAlignment.CENTER); b.setContentAlignment(SlidesApp.ContentAlignment.MIDDLE); }
+    // số áo đã ghi ở dòng dưới ảnh → không gắn nhãn số lên ảnh (tránh che mặt)
     if (x0.ten === GIAI.doiTruong) { var c = hop(s, SlidesApp.ShapeType.ELLIPSE, px - 7, py - 7, 22, 22, C.ngoc, C.trang, 1.5); var tc = c.getText(); tc.setText("C");
       tc.getTextStyle().setFontFamily(FONT).setFontSize(10).setBold(true).setForegroundColor(C.trang); tc.getParagraphStyle().setParagraphAlignment(SlidesApp.ParagraphAlignment.CENTER); c.setContentAlignment(SlidesApp.ContentAlignment.MIDDLE); }
     var ns = appStr_(x0.h["Ngày sinh"]).split("-"), ngay = ns.length === 3 ? ns[2] + "/" + ns[1] + "/" + ns[0] : "";
