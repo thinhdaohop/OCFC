@@ -918,27 +918,45 @@
     if (so !== "" && so != null) L.push({ so: String(+so), nick: nk, ten: ten });
   }
   function anhUrl(id, w) { return "https://drive.google.com/thumbnail?id=" + encodeURIComponent(id) + "&sz=w" + (w || 400); }
-  /** Cắt giữa theo tỉ lệ 3:4 (ảnh thẻ), tối đa 600×800, JPEG. */
+  /** Chọn khung ảnh 3:4: kéo để căn mặt vào giữa, kéo thanh để phóng to. Trả về JPEG 600×800. */
   function catAnhThe(file) {
     return new Promise(function (ok, no) {
       var img = new Image(), url = URL.createObjectURL(file);
+      img.onerror = function () { URL.revokeObjectURL(url); no(new Error("Không đọc được ảnh")); };
       img.onload = function () {
-        var r = 3 / 4, sw = img.width, sh = img.height, cw = sw, ch = sh;
-        if (sw / sh > r) cw = sh * r; else ch = sw / r;
-        var W = Math.min(600, Math.round(cw)), H = Math.round(W / r), c = document.createElement("canvas");
-        c.width = W; c.height = H;
-        c.getContext("2d").drawImage(img, (sw - cw) / 2, (sh - ch) / 2, cw, ch, 0, 0, W, H); URL.revokeObjectURL(url);
-        ok(c.toDataURL("image/jpeg", 0.85));
+        var VW = 270, VH = 360, iw = img.naturalWidth, ih = img.naturalHeight, base = Math.max(VW / iw, VH / ih), z = 1, x = 0, y = 0;
+        var box = document.createElement("div"); box.className = "crop-bg";
+        box.innerHTML = '<div class="crop"><b>Căn ảnh đại diện</b><div class="muted" style="font-size:13px;margin:2px 0 10px">Kéo ảnh để mặt nằm giữa khung · kéo thanh dưới để phóng to</div>' +
+          '<div class="crop-vp" style="width:' + VW + 'px;height:' + VH + 'px"><img alt=""><i></i></div>' +
+          '<input type="range" min="1" max="3" step="0.01" value="1" class="crop-z"><div class="row" style="gap:10px;margin-top:12px"><button class="btn ghost" data-a="huy">Huỷ</button><button class="btn" data-a="ok">Dùng ảnh này</button></div></div>';
+        document.body.appendChild(box);
+        var vp = box.querySelector(".crop-vp"), im = vp.querySelector("img"), zr = box.querySelector(".crop-z");
+        im.src = url;
+        function kep() { var w = iw * base * z, h = ih * base * z; x = Math.min(0, Math.max(VW - w, x)); y = Math.min(0, Math.max(VH - h, y)); im.style.width = w + "px"; im.style.height = h + "px"; im.style.transform = "translate(" + x + "px," + y + "px)"; }
+        x = (VW - iw * base) / 2; y = (VH - ih * base) / 2; kep();
+        var keo = null;
+        vp.addEventListener("pointerdown", function (e) { keo = { px: e.clientX, py: e.clientY, x: x, y: y }; vp.setPointerCapture(e.pointerId); e.preventDefault(); });
+        vp.addEventListener("pointermove", function (e) { if (!keo) return; x = keo.x + e.clientX - keo.px; y = keo.y + e.clientY - keo.py; kep(); });
+        vp.addEventListener("pointerup", function () { keo = null; }); vp.addEventListener("pointercancel", function () { keo = null; });
+        zr.oninput = function () { var cx = VW / 2 - x, cy = VH / 2 - y, z0 = z; z = +zr.value; x = VW / 2 - cx * z / z0; y = VH / 2 - cy * z / z0; kep(); };
+        function dong() { box.remove(); URL.revokeObjectURL(url); }
+        box.querySelector('[data-a="huy"]').onclick = function () { dong(); no(new Error("Đã huỷ chọn ảnh")); };
+        box.querySelector('[data-a="ok"]').onclick = function () {
+          var f = 600 / VW, c = document.createElement("canvas"); c.width = 600; c.height = 800;
+          var g = c.getContext("2d"); g.fillStyle = "#F8F8F1"; g.fillRect(0, 0, 600, 800);
+          g.drawImage(img, x * f, y * f, iw * base * z * f, ih * base * z * f);
+          dong(); ok(c.toDataURL("image/jpeg", 0.88));
+        };
       };
-      img.onerror = no; img.src = url;
+      img.src = url;
     });
   }
   function chonAnhDaiDien(input, ten2, xong) {
     if (!input) return;
     input.onchange = function () {
       var file = input.files && input.files[0]; if (!file) return;
-      toast("Đang tải ảnh lên…");
-      catAnhThe(file).then(function (b64) { return api("luuAnhDaiDien", { anh: b64, ten2: ten2 || "" }); })
+      input.value = "";
+      catAnhThe(file).then(function (b64) { toast("Đang tải ảnh lên…"); return api("luuAnhDaiDien", { anh: b64, ten2: ten2 || "" }); })
         .then(function (r) { toast("Đã cập nhật ảnh ✅"); xong(r.id); }, function (e) { toast(e.message || "Không tải được ảnh", true); });
     };
   }
