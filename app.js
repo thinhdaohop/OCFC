@@ -878,21 +878,25 @@
   }
   /** Danh sách đăng ký thi đấu: hiện ngay trong app (không mở cửa sổ mới) · In trực tiếp · hoặc nhờ máy chủ tạo file PDF. */
   function inDanhSachDangKy(ds) {
-    var VT = { "Thủ môn": "GK" }, NHOM = { GK: 0, Stu: 1, TV: 2 };
+    var VT = { "Thủ môn": "GK" }, NHOM = { GK: 0, Stu: 1, TV: 2 }, G = (S.d.cauHinh || {}).giaiDk || { ten: "Cúp Tứ Hùng YMY Mùa Ấm 2026", doiTruong: "Nguyễn Đức Thắng", doiPho: "Đào Hợp Thịnh", soSuat: 25 };
     var tenCuoi = function (n) { var p = String(n).split(" "); return p[p.length - 1] + " " + p.slice(0, -1).reverse().join(" "); };
-    var L = ds.filter(function (m) { return !/^left$/i.test(m.trangThai); }).sort(function (a, b) {
+    var uu = function (n) { return n === G.doiTruong ? 0 : n === G.doiPho ? 1 : 2; };
+    var L = ds.filter(function (m) { return !/^left$/i.test(m.trangThai) && !m["Ngày rời"]; }).sort(function (a, b) {
       var na = a.viTri in NHOM ? NHOM[a.viTri] : 2, nb = b.viTri in NHOM ? NHOM[b.viTri] : 2;
-      return (na - nb) || tenCuoi(a.ten).localeCompare(tenCuoi(b.ten), "vi"); });
+      return (uu(a.ten) - uu(b.ten)) || (na - nb) || tenCuoi(a.ten).localeCompare(tenCuoi(b.ten), "vi"); });
+    var boRa = L.slice(G.soSuat); L = L.slice(0, G.soSuat);
     var ngay = function (s) { var x = String(s || "").split("-"); return x.length === 3 ? x[2] + "/" + x[1] + "/" + x[0] : (s || ""); };
     var the = L.map(function (m, i) {
       var vt = m["Vị trí đá"] || m.viTriDa || ""; vt = VT[vt] || vt;
-      return '<div class="dk-c"><div class="dk-ph">' + (m["Ảnh đại diện"] ? '<img src="' + esc(anhUrl(m["Ảnh đại diện"], 600)) + '" alt="">' : "<span>Chưa có ảnh</span>") + '</div><div class="dk-so">' + esc(m["Số áo"] || "") +
-        "</div><b>" + (i + 1) + ". " + esc(m.ten) + "</b><small>" + esc(ngay(m["Ngày sinh"])) + " · " + esc(vt) + "</small></div>";
-    }).join("");
+      return '<div class="dk-c"><div class="dk-ph">' + (m["Ảnh đại diện"] ? '<img src="' + esc(anhUrl(m["Ảnh đại diện"], 600)) + '" alt="">' : "<span>Chưa có ảnh</span>") + (m["Số áo"] ? '<div class="dk-so">' + esc(m["Số áo"]) + "</div>" : "") +
+        (m.ten === G.doiTruong ? '<div class="dk-c-cap">C</div>' : "") + "</div><b>" + (i + 1) + ". " + esc(m.ten) + "</b><em>" + (m["Số áo"] ? "Số áo " + esc(m["Số áo"]) + " · " : "") + esc(vt) + "</em><small>" + esc(ngay(m["Ngày sinh"])) + "</small></div>";
+    }).join("") + new Array(Math.max(0, G.soSuat - L.length) + 1).join('<div class="dk-c trong"><div class="dk-ph"></div><b>&nbsp;</b><em>&nbsp;</em><small>&nbsp;</small></div>');
     var cu = document.getElementById("inDs"); if (cu) cu.remove();
     var box = document.createElement("div"); box.id = "inDs";
     box.innerHTML = '<div class="dk-bar"><button class="btn sm gold" id="dkPdf">📄 Tạo file PDF</button><button class="btn sm ghost" id="dkIn">🖨️ In</button><button class="btn sm ghost" id="dkDong">✕ Đóng</button></div>' +
-      '<div id="dkLink"></div><h1>OCEAN CITY FC – DANH SÁCH ĐĂNG KÝ THI ĐẤU</h1><p>' + L.length + " cầu thủ · " + new Date().toLocaleDateString("vi-VN") + '</p><div class="dk-g">' + the + "</div>";
+      '<div id="dkLink"></div><div class="dk-hd"><img src="logo.png" alt=""><div><h1>DANH SÁCH ĐĂNG KÝ THI ĐẤU</h1><p>' + esc(G.ten) + '</p></div></div>' +
+      '<div class="dk-bch"><div><b>Đội trưởng:</b> ' + esc(G.doiTruong) + '</div><div><b>Đội phó:</b> ' + esc(G.doiPho) + "</div></div>" +
+      (boRa.length ? '<div class="muted" style="font-size:12.5px;margin-bottom:8px">Ngoài ' + G.soSuat + " suất: " + esc(boRa.map(function (m) { return m.nick; }).join(", ")) + "</div>" : "") + '<div class="dk-g">' + the + "</div>";
     document.body.appendChild(box); document.body.classList.add("dk-mo"); window.scrollTo(0, 0);
     document.getElementById("dkDong").onclick = function () { box.remove(); document.body.classList.remove("dk-mo"); };
     document.getElementById("dkIn").onclick = function () { try { window.print(); } catch (e) { toast("Máy này không in trực tiếp được – dùng nút Tạo file PDF", true); } };
@@ -901,6 +905,7 @@
       lk.innerHTML = '<div class="muted">⏳ Đang tạo PDF (khoảng 10–30 giây)…</div>';
       run(b, api("inDanhSachGiai", {}), "Đã tạo PDF ✅").then(function (r) {
         lk.innerHTML = '<div class="banner ok"><b>📄 File PDF đã sẵn sàng</b><a href="' + esc(r.url) + '" target="_blank" rel="noopener">Mở / tải PDF</a>' +
+          (r.boRa && r.boRa.length ? '<div style="margin-top:4px">Ngoài ' + G.soSuat + " suất: " + esc(r.boRa.join(", ")) + "</div>" : "") +
           (r.thieuAnh && r.thieuAnh.length ? '<div style="margin-top:4px">Còn thiếu ảnh: ' + esc(r.thieuAnh.join(", ")) + "</div>" : "") + "</div>";
       }).catch(function (e) { lk.innerHTML = '<div class="err">' + esc(e.message || "Chưa tạo được PDF") + "</div>"; });
     };
