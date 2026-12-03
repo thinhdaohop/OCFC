@@ -7,7 +7,7 @@ _Cập nhật: 03/12/2026 (chiều)_
 |---|---|
 | App (PWA) | https://thinhdaohop.github.io/OCFC/ · repo riêng https://github.com/thinhdaohop/ocfc (ELP ở repo `elp-app`, không dùng chung) |
 | File quỹ | Google Sheet "QUỸ OCEAN CITY FC 2026" |
-| Apps Script | Code mới nhất **v17**: https://docs.google.com/document/d/1XEMhkiwbCFkJa6KGIXEpgeUfhaUIRsYzvFzQ2WlwR_M/edit |
+| Apps Script | Code mới nhất **v18**: https://docs.google.com/document/d/1xYsgWiWZPCFxXTnvHBdJGeKBHHvk5uoNNxEszA6XaGM/edit |
 | Bot ngân hàng | MacroDroid (nhân bản từ macro ELP) → POST biến động BIDV về /exec |
 | Zalo bot | Đã thêm vào nhóm, có ZALO_CHAT_ID |
 | Màu / logo | Deep Ocean Blue #0A2E52 · Aqua Teal #1CA39E · Ivory #F8F8F1 · logo có chữ (`logo-full.png`) |
@@ -39,13 +39,13 @@ _Cập nhật: 03/12/2026 (chiều)_
 - [ ] Đề xuất tách 3 nhánh Nội bộ / Giải / Giao hữu: `docs/DE-XUAT-3-NHANH.md` (đã duyệt, đang làm).
 - [x] **Bước 1–2 (v17, 03/12):** tab QUỸ GIẢI (17 khoản thu phí giải 11.500.000, chi lệ phí 9.000.000 + áo 23 × 220k 5.060.000 → dư −2.560.000). T12-THU CHI chỉ còn Quỹ CLB (thu 13.310.000 gồm "Nhận từ quỹ giải (áo đấu)" 5.060.000, chi 7.690.000, dư 5.620.000). Bot: phí giải và chi giải ghi vào QUỸ GIẢI; lệ phí giải không còn nhầm thành Quà tặng; đối soát = CLB + giải; tin Zalo/app hiện Quỹ CLB · Quỹ giải. Người chưa đăng ký giải: phí giải 0 (tiền vào quỹ hết). STK BTC giải sửa thành "Lệ phí tham dự giải".
 - [~] Bước 3 (đóng quỹ theo tháng): **huỷ 03/12** – giữ đóng theo quý như cũ.
-- [ ] Bước 4: nút "Đăng ký đá giải" + duyệt trong app; PDF/poster đọc từ danh sách đăng ký.
+- [x] **Bước 4 (v18, app v=16, 03/12):** nút "✍️ Đăng ký đá giải" ở Quỹ › Ví của tôi → cột Đăng ký (PHÍ GIẢI) = "chờ", báo nhóm Zalo. Admin duyệt ở Ban Cán sự › Thành viên › "🏆 Đăng ký …": Duyệt ("x", phí giải theo vị trí, báo Zalo kèm hướng dẫn nộp) / Không / Rút (phí về 0, tiền đã đóng xử lý khi quyết toán). Thành viên tự huỷ được khi còn chờ; đã duyệt thì phải nhờ admin rút. Khoá đăng ký: `GIAI.moDangKy = false`. PDF danh sách thi đấu chỉ lấy người "x".
 - [ ] Bước 5: giao hữu (khách chỉ cần tên/tên Zalo; chỉ người check-in trả; suất SV/GK = ½; tiền lẻ dư vào Quỹ CLB; có thể chia ngoài app).
 
 ## 4. Việc còn mở
 | # | Việc | Ai làm |
 |---|---|---|
-| 0 | Dán code **v17** vào Apps Script → Deploy → New version (bắt buộc để bot ghi tiền giải vào QUỸ GIẢI) | Thịnh |
+| 0 | Dán code **v18** vào Apps Script → Deploy → New version (bắt buộc: QUỸ GIẢI + nút đăng ký giải). Gộp PR https://github.com/thinhdaohop/OCFC/pull/1 để app nhận giao diện mới | Thịnh |
 | 1 | (v16 cũ) Dán code vào Apps Script → Deploy → New version, in lại PDF danh sách thi đấu (nút In danh sách giải trong app hoặc `xemThuPdfDangKy`) – phải ra **23 người**, không còn Chiến. PDF cũ trên Drive Claude không xoá được, anh tự xoá | Thịnh |
 | 2 | Xác nhận tên đúng: "Đỗ Việt Minh Khôi" (theo form) hay "Nguyễn Minh Khôi" | Thịnh |
 | 3 | Minh Khôi đăng nhập app, đặt PIN, up ảnh rõ mặt, đóng 500k phí giải | Minh Khôi |

@@ -673,6 +673,11 @@
     h += '</div><div class="legend"><span><i style="background:#0A2E52"></i>Đã đóng</span><span><i style="background:#FBF3DF;outline:1px solid #C5A059"></i>Cần đóng</span><span><i style="background:#EFEDE2"></i>Chưa tới / miễn</span></div>' +
       (v.nay && v.day <= 10 ? '<div class="muted" style="margin-top:10px">Hạn đóng quỹ quý này: hết ngày 10.</div>' : "") +
       '<div class="muted" style="margin-top:8px;font-size:12.5px">Quỹ đóng theo quý: T12–T2 · T3–T5 · T6–T8 · T9–T11.' + (v.dongDan ? " Đã đóng dần " + vnd(v.dongDan) + "." : "") + "</div></div>";
+    var dg = v.dkGiai;
+    if (dg && dg.tt !== "da" && (dg.mo || dg.tt === "cho")) h += '<div class="card"><h2>🏆 ' + esc(dg.ten) + "</h2>" + (dg.tt === "cho"
+      ? '<div class="muted">⏳ Bạn đã đăng ký, đang chờ admin duyệt. Được duyệt thì có tên trong danh sách thi đấu và đóng phí giải ' + vnd(dg.phi) + ' (đã gồm áo đấu).</div><button class="btn sm ghost" id="dkGiaiHuy" style="margin-top:10px">Huỷ đăng ký</button>'
+      : '<div class="muted">Muốn đá giải thì bấm đăng ký. Phí giải ' + vnd(dg.phi) + " (đã gồm áo đấu 220k), đóng sau khi admin duyệt. Không đăng ký thì vẫn đá nội bộ và đóng quỹ như thường.</div>" +
+        '<button class="btn" id="dkGiaiBtn" style="margin-top:10px">✍️ Đăng ký đá giải</button>') + "</div>";
     if (v.phiGiai) h += '<div class="card"><h2>🏆 ' + esc(v.tenGiai || "Phí giải") + '<span class="r">' + vnd(v.phiGiai) + '</span></h2><div class="prog"><i style="width:' + Math.round(100 * (v.phiGiai - v.giai) / v.phiGiai) + '%"></i></div>' +
       '<div class="row" style="margin-top:8px"><span class="muted">' + (v.giai ? "Còn thiếu " + vnd(v.giai) : "Đã đóng đủ phí giải 👏") + '</span><span class="sp"></span><b style="color:#0A2E52">' + vnd(v.phiGiai - v.giai) + "</b></div></div>";
     if (v.quy || v.phat || v.tamUng || v.theDoi || v.giai) {
@@ -688,6 +693,9 @@
     h += '<div class="card"><h2>Tài khoản quỹ</h2><div class="debt"><span>Ngân hàng</span><b>' + esc(v.nganHang) + '</b></div><div class="debt"><span>Số tài khoản</span><b>' + esc(v.stk) + '</b></div><div class="debt"><span>Chủ tài khoản</span><b>' + esc(v.chuTk) + "</b></div>" +
       '<div class="muted" style="margin-top:8px">Bot tự ghi sổ khi tiền về và báo vào nhóm Zalo.</div></div>';
     el.innerHTML = h;
+    var dkB = document.getElementById("dkGiaiBtn"), dkH = document.getElementById("dkGiaiHuy");
+    if (dkB) dkB.onclick = function () { if (!confirm("Đăng ký đá " + dg.ten + "? Được duyệt thì phải đóng phí giải " + vnd(dg.phi) + ".")) return; run(this, api("dkGiai", {}), "Đã đăng ký, chờ admin duyệt").then(function (r) { S.d.vi = r.vi; veVi(el); }).catch(function () {}); };
+    if (dkH) dkH.onclick = function () { run(this, api("dkGiai", { huy: true }), "Đã huỷ đăng ký").then(function (r) { S.d.vi = r.vi; veVi(el); }).catch(function () {}); };
     el.querySelectorAll("[data-copy]").forEach(function (b) {
       b.onclick = function () { var s = b.dataset.copy; (navigator.clipboard ? navigator.clipboard.writeText(s) : Promise.reject()).then(function () { toast("Đã sao chép nội dung CK"); }, function () { toast(s); }); };
     });
@@ -825,7 +833,7 @@
   }
   function adminTv() {
     return '<div class="card"><h2>Thành viên</h2><div class="field"><select id="tvSel"><option value="">— Chọn thành viên để sửa —</option></select></div><div id="tvForm"></div>' +
-      '<hr class="s"><button class="btn ghost" id="dsDangKy">📋 Danh sách đăng ký thi đấu (có ảnh) – in / PDF</button><div class="muted" style="font-size:12.5px;margin-top:6px" id="dsAnhTk"></div></div>';
+      '<hr class="s"><button class="btn ghost" id="dsDangKy">📋 Danh sách đăng ký thi đấu (có ảnh) – in / PDF</button><div class="muted" style="font-size:12.5px;margin-top:6px" id="dsAnhTk"></div><hr class="s"><div id="dkGiaiAd"><div class="muted">Đang tải đăng ký giải…</div></div></div>';
   }
   function ganAdmin(el, t) {
     function o(id) { return document.getElementById(id); }
@@ -852,7 +860,27 @@
       sel.innerHTML = '<option value="">— Chọn thành viên để sửa —</option>' + ds.map(function (m, i) { return '<option value="' + i + '">' + esc(m.nick) + " · " + esc(m.ten) + (m.trangThai ? " (" + esc(m.trangThai) + ")" : "") + "</option>"; }).join("");
     }).catch(function (e) { toast(e.message, true); });
     sel.onchange = function () { veTvForm(S.tv[+sel.value]); };
+    veDkGiaiAd();
     if (o("dsDangKy")) o("dsDangKy").onclick = function () { (S.tv ? Promise.resolve(S.tv) : api("thanhVien")).then(inDanhSachDangKy).catch(function (e) { toast(e.message, true); }); };
+  }
+  /** Admin: duyệt đăng ký đá giải (tab PHÍ GIẢI, cột Đăng ký). */
+  function veDkGiaiAd(d) {
+    var box = document.getElementById("dkGiaiAd"); if (!box) return;
+    if (!d) { api("dsDkGiai", {}).then(veDkGiaiAd).catch(function (e) { box.innerHTML = '<div class="err">' + esc(e.message) + "</div>"; }); return; }
+    var dong = function (x, nut) { return '<div class="debt"><span>' + esc(x.nick) + ' <small class="muted">' + esc(x.loai) + " · phí " + vnd(x.phi) + (x.da ? " · đã đóng " + vnd(x.da) : "") + "</small></span>" + nut + "</div>"; };
+    var h = "<h3 style=\"margin:0 0 6px;font-size:15px\">🏆 Đăng ký " + esc(d.ten) + (d.mo ? "" : " (đã khoá)") + "</h3>";
+    h += d.cho.length ? '<div class="muted" style="margin-bottom:4px">Chờ duyệt (' + d.cho.length + ")</div>" + d.cho.map(function (x) {
+      return dong(x, '<span><button class="btn sm" data-dkd="duyet" data-t="' + esc(x.ten) + '">Duyệt</button> <button class="btn sm ghost" data-dkd="tuchoi" data-t="' + esc(x.ten) + '">Không</button></span>'); }).join("") : '<div class="muted">Không có ai chờ duyệt.</div>';
+    h += '<details style="margin-top:8px"><summary class="muted">Đã duyệt: ' + d.da.length + " người (bấm để xem / rút)</summary>" + d.da.map(function (x) {
+      return dong(x, '<button class="btn sm ghost" data-dkd="rut" data-t="' + esc(x.ten) + '">Rút</button>'); }).join("") + "</details>";
+    box.innerHTML = h;
+    box.querySelectorAll("[data-dkd]").forEach(function (b) {
+      b.onclick = function () {
+        var hd = b.dataset.dkd, t = b.dataset.t;
+        if (hd === "rut" && !confirm("Rút " + t + " khỏi danh sách thi đấu? Phí giải về 0; tiền đã đóng (nếu có) xử lý khi quyết toán.")) return;
+        run(b, api("duyetDkGiai", { ten2: t, hanhDong: hd }), hd === "duyet" ? "Đã duyệt ✅" : hd === "rut" ? "Đã rút khỏi danh sách" : "Đã chuyển về đá nội bộ").then(function (r) { S.tv = null; veDkGiaiAd(r); }).catch(function () {});
+      };
+    });
   }
   function veTvForm(m) {
     var box = document.getElementById("tvForm"); if (!m) { box.innerHTML = ""; return; }
