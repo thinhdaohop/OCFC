@@ -5,8 +5,9 @@
  *   + phí giải Cúp Tứ Hùng YMY Mùa Ấm 2026 (TV 1.000.000đ, GK/SV 500.000đ) – tab PHÍ GIẢI.
  *   Tiền vào: trừ phí giải còn thiếu trước (CHỈ người có "x" ở cột Đăng ký), phần còn lại vào quỹ (đủ quý thì tick, lẻ giữ ở "Quỹ đóng dần").
  *   v17: tiền giải ghi riêng ở tab QUỸ GIẢI (sổ thu/chi riêng), không cộng vào THU CHI / tab 2026. Số dư tài khoản = Quỹ CLB + Quỹ giải.
- *   v20: trạng thái "Guest" ở tab 2026 (thay "Giải" của v19) = tham gia ngắn hạn: thử việc, khách mời, chỉ đá giải (1 hoặc vài trận).
- *        Miễn quỹ CLB, không bắt vote/check-in nội bộ, vẫn đăng ký giải & đóng phí giải nếu đá giải. Admin đổi trong form thành viên.
+ *   v21: tab 2026 cột C = TYPE (Player / Stu / Guest), không còn trạng thái Guest. Trạng thái chỉ Active / Inactive / Left (Guest để trống).
+ *        Guest = tham gia ngắn hạn (thử việc, khách mời, chỉ đá giải): không đóng quỹ, không điểm danh/vote/check-in; đá giải/giao hữu thì tính phí tại đó.
+ *        Mức GK lấy từ Vị trí đá = GK (HỒ SƠ). Vị trí đá: GK / DF / MF / FW. Cột "Loại" HỒ SƠ bỏ, gộp vào TYPE.
  *   v18: nút "Đăng ký đá giải" trong app → cột Đăng ký tab PHÍ GIẢI = "chờ" → admin duyệt ("x", phát sinh phí giải) / không duyệt / rút. Báo nhóm Zalo.
  *   v17: khoản chi nhận diện theo SỔ trước (giải: le phi / tham du giai / hoan phi giai → QUỸ GIẢI), bỏ từ khoá "cup" ở Quà tặng; thêm bib, cờ lưu niệm, băng đeo tay vào Dụng cụ.
  *   ND chỉ ghi quỹ (không nhắc giải) và chẵn quý → vào quỹ luôn. ND ghi giai/tuhung/cup → phí giải.
@@ -230,19 +231,51 @@ function docDanhSach(ss) {
   var sh = ss.getSheetByName(ROSTER_SHEET);
   var n = sh.getLastRow() - ROSTER_FIRST_ROW + 1;
   var vals = sh.getRange(ROSTER_FIRST_ROW, COL_NAME, n, COL_T1 + 12 - COL_NAME).getValues();
-  var rows = [], info = {};
+  var rows = [], info = {}, vt = docViTriHs_(ss);
   vals.forEach(function (r, i) {
     var name = String(r[0] || "").trim();
     if (!name || /^(thu |tong|nhan tai tro)/.test(normalize(name).trim())) return;
-    rows.push([name, r[COL_POS - COL_NAME]]);
+    rows.push([name, ""]);
+    var type = typeChuan_(r[COL_POS - COL_NAME]), raw = String(r[COL_STATUS - COL_NAME] || "").trim();
+    var gk = /^gk$/i.test(String(r[COL_POS - COL_NAME] || "").trim()) || vt[name] === "GK";
     info[name] = {
       row: ROSTER_FIRST_ROW + i,
-      pos: String(r[COL_POS - COL_NAME] || "").trim(),
-      status: String(r[COL_STATUS - COL_NAME] || "").trim(),
+      type: type, viTri: vt[name] || "",
+      pos: type === "Stu" ? "Stu" : gk ? "GK" : "TV",            // mức phí: Stu / GK (theo Vị trí đá) / TV
+      status: type === "Guest" ? "Guest" : raw, rawStatus: raw,  // Guest: nội bộ coi như không Active → không quỹ/vote/check-in
       paid: r.slice(COL_T1 - COL_NAME, COL_T1 - COL_NAME + 12).map(function (v) { return v === true; })
     };
   });
+  rows.forEach(function (x) { x[1] = info[x[0]].pos; });
   return { members: buildMembers(rows), info: info };
+}
+
+var TYPE_LIST = ["Player", "Stu", "Guest"];
+/** Cột C tab 2026 → Player / Stu / Guest (nhận cả giá trị cũ TV / GK / SV). */
+function typeChuan_(v) {
+  var t = normalize(String(v || "")).trim();
+  return /^(stu|sv|student)$/.test(t) ? "Stu" : /^(guest|khach|khach moi|thu viec)$/.test(t) ? "Guest" : "Player";
+}
+/** Vị trí đá → GK / DF / MF / FW (nhận cả Thủ môn / Hậu vệ / Tiền vệ / Tiền đạo). */
+function viTriChuan_(v) {
+  var t = normalize(String(v || "")).trim().toUpperCase().replace(/\s/g, "");
+  if (!t) return "";
+  if (/^(GK|THUMON)$/.test(t)) return "GK";
+  if (/^(DF|CD|CB|LB|RB|SW|HAUVE)$/.test(t)) return "DF";
+  if (/^(MF|MD|CM|DM|AM|LM|RM|TIENVE)$/.test(t)) return "MF";
+  if (/^(FW|ST|CF|LW|RW|TIENDAO)$/.test(t)) return "FW";
+  return "";
+}
+/** HỒ SƠ: tên → vị trí chuẩn. Lỗi/thiếu tab → {} (không chặn bot). */
+function docViTriHs_(ss) {
+  var out = {};
+  try {
+    var sh = ss.getSheetByName(APP_TAB.HS); if (!sh || sh.getLastRow() < 2) return out;
+    var v = sh.getDataRange().getValues(), h = v[0].map(function (x) { return String(x).trim(); });
+    var cT = h.indexOf("Họ và tên"), cV = h.indexOf("Vị trí đá"); if (cT < 0 || cV < 0) return out;
+    for (var r = 1; r < v.length; r++) { var n = String(v[r][cT]).trim(); if (n) out[n] = viTriChuan_(v[r][cV]); }
+  } catch (e) { Logger.log("docViTriHs_: " + e); }
+  return out;
 }
 
 
@@ -545,6 +578,7 @@ function lapKeHoach(tx, ctx) {
     for (var i = 0; i < tx.hits.length; i++) {
       var nm = tx.hits[i].name, p = ctx.people[nm];
       if (!p) return fail("Không tìm thấy " + nm + " trên tab 2026");
+      if (p.status === "Guest") return fail(nm + " là Guest (không đóng quỹ) – thủ quỹ kiểm tra");
       sum += donGia(p.pos);
       var ch = chonThang(1, p, tx.period.length === 1 ? tx.period : [], ctx.curMonth);
       if (!ch.ok) return fail(nm + ": " + ch.msg);
@@ -580,6 +614,7 @@ function lapKeHoach(tx, ctx) {
   if (!g && !nhacQuy && !nhacGiai && tien < rate && p.owed > 0 && tien % 50000 === 0 && tien <= p.owed && !G.du)
     return ghiPhat(out, name, p, tien, kw, tx.content);   // nộp phạt không ghi chữ "phat"
   var conLai = tien - g, quyCo = G.du + conLai, n = Math.floor(quyCo / rate);
+  if (p.status === "Guest" && conLai > 0) return fail(tenNgan(name) + " là Guest (không đóng quỹ): " + vnd(conLai) + " ngoài phí giải – thủ quỹ kiểm tra");
   if (tx.period.length) {
     var ky = []; tx.period.forEach(function (k0) { var q = dauQuy_(k0); if (ky.indexOf(q) === -1) ky.push(q); });
     tx = Object.assign({}, tx, { period: ky.length === n ? ky : [] });
@@ -2868,7 +2903,7 @@ var APP_TEAMS = ["Đội Xanh Biển", "Đội Xanh Ngọc"];   // tên mặc đ
 
 var APP_TAB = { HS: "HỒ SƠ", TRAN: "TRẬN ĐẤU", DD: "ĐIỂM DANH", VP: "VI PHẠM" };
 var APP_COT = {
-  HS: ["Họ và tên", "Biệt danh", "SĐT", "Ngày sinh", "Số áo", "Size áo", "Vai trò", "Team", "Loại", "Ngày vào", "Ngày rời", "Nghỉ từ", "Nghỉ đến", "Ghi chú", "PIN", "Vị trí đá", "Trình độ tự nhận", "Trình độ BCS", "Thiết bị", "Ảnh đại diện"],
+  HS: ["Họ và tên", "Biệt danh", "SĐT", "Ngày sinh", "Số áo", "Size áo", "Vai trò", "Team", "Ngày vào", "Ngày rời", "Nghỉ từ", "Nghỉ đến", "Ghi chú", "PIN", "Vị trí đá", "Trình độ tự nhận", "Trình độ BCS", "Thiết bị", "Ảnh đại diện"],
   TRAN: ["Mã trận", "Ngày", "Bóng lăn", "Hạn check-in", "Khóa vote", "Sân", "Vĩ độ", "Kinh độ", "Bán kính (m)", "Áo Team 1", "Áo Team 2", "Trạng thái", "Ghi chú", "Loại", "Mã giải", "Vòng", "Đối thủ"],
   DD: ["Mã trận", "Họ và tên", "Vote", "Phút muộn", "Lý do", "Giờ vote", "Check-in", "Khoảng cách (m)", "Check-in bởi", "Thiết bị"],
   VP: ["Mã", "Mã trận", "Ngày", "Đối tượng", "Mã lỗi", "Lỗi", "Số tiền", "Nguồn", "Ảnh", "Người ghi", "Trạng thái", "Ghi chú"]
@@ -2973,8 +3008,8 @@ function appHsMap_(ds) {
   if (ds) {
     var them = Object.keys(ds.info).filter(function (n) { return !map[n] && !/^left$/i.test(ds.info[n].status); });
     them.forEach(function (n) {
-      appThem_("HS", { "Họ và tên": n, "Vai trò": "Thành viên", "Loại": "Chính thức" });
-      map[n] = { _row: appTab_("HS").getLastRow(), "Họ và tên": n, "Vai trò": "Thành viên", "Loại": "Chính thức" };
+      appThem_("HS", { "Họ và tên": n, "Vai trò": "Thành viên" });
+      map[n] = { _row: appTab_("HS").getLastRow(), "Họ và tên": n, "Vai trò": "Thành viên" };
     });
   }
   return map;
@@ -3226,7 +3261,7 @@ function appChuyenCan_(ten, hs) {
 function appHoSoView_(n, h, ctx, kemPin) {
   h = h || {};
   var p = ctx.ds.info[n] || {};
-  var o = { ten: n, nick: nick(n, true), viTri: p.pos || "", trangThai: p.status || "" };
+  var o = { ten: n, nick: nick(n, true), viTri: p.pos || "", type: p.type || "", trangThai: p.rawStatus || "" };
   APP_COT.HS.forEach(function (c) { if (c !== "PIN" && c !== "Họ và tên") o[c] = appStr_(h[c]); });
   o.Team = appTeam_(o.Team);
   if (kemPin) { o.coPin = !!appStr_(h["PIN"]); o.coTb = !!appStr_(h["Thiết bị"]); }
@@ -3443,7 +3478,7 @@ var APP_API = {
     try {
       var hs = appHsMap_(), h = hs[me.ten], o = {};
       ["Biệt danh", "SĐT", "Ngày sinh", "Size áo", "Số áo", "Vị trí đá", "Trình độ tự nhận"].forEach(function (c) { if (req[c] != null) o[c] = String(req[c]).trim().slice(0, 60); });
-      if (o["Vị trí đá"] && APP_VI_TRI.indexOf(o["Vị trí đá"]) === -1) throw appLoi_("Vị trí chưa đúng");
+      if (o["Vị trí đá"]) { o["Vị trí đá"] = viTriChuan_(o["Vị trí đá"]); if (APP_VI_TRI.indexOf(o["Vị trí đá"]) === -1) throw appLoi_("Vị trí chưa đúng"); }
       if (o["Trình độ tự nhận"] && !(+o["Trình độ tự nhận"] >= 1 && +o["Trình độ tự nhận"] <= APP_MUC_MAX)) throw appLoi_("Trình độ từ 1 đến " + APP_MUC_MAX);
       if (o["SĐT"] && !/^[0-9+ .]{8,15}$/.test(o["SĐT"])) throw appLoi_("Số điện thoại chưa đúng");
       if (o["Ngày sinh"] && !/^\d{4}-\d{2}-\d{2}$/.test(o["Ngày sinh"])) throw appLoi_("Ngày sinh chưa đúng");
@@ -3592,16 +3627,27 @@ var APP_API = {
     try {
       var hs = appHsMap_(), h = hs[ten2], o = {};
       if (!h) throw appLoi_("Không thấy " + ten2);
-      ["Vai trò", "Team", "Loại", "Ngày vào", "Ngày rời", "Nghỉ từ", "Nghỉ đến", "Ghi chú", "Số áo", "Biệt danh", "SĐT", "Ngày sinh", "Size áo"]
+      ["Vai trò", "Team", "Ngày vào", "Ngày rời", "Nghỉ từ", "Nghỉ đến", "Ghi chú", "Số áo", "Biệt danh", "SĐT", "Ngày sinh", "Size áo"]
         .forEach(function (c) { if (req[c] != null) o[c] = String(req[c]).trim().slice(0, 120); });
       if (o["Số áo"]) o["Số áo"] = appKiemSoAo_(hs, ten2, o["Số áo"]);
       if (req.datLaiPin) o["PIN"] = "";
       if (req.goThietBi) o["Thiết bị"] = "";
       appSua_("HS", h._row, o);
-      if (req.trangThai) {
-        if (["Active", "Inactive", "Left", "Guest"].indexOf(req.trangThai) === -1) throw appLoi_("Trạng thái không hợp lệ");
-        var info = docDanhSach(appSs_()).info[ten2];
-        if (info) { appSs_().getSheetByName(ROSTER_SHEET).getRange(info.row, COL_STATUS).setValue(req.trangThai); appCapNhatSiSo_(); }
+      if (req["Vị trí đá"] != null) {
+        var vtm = viTriChuan_(req["Vị trí đá"]); if (req["Vị trí đá"] && !vtm) throw appLoi_("Vị trí chưa đúng");
+        appSua_("HS", h._row, { "Vị trí đá": vtm });
+      }
+      if (req.type || req.trangThai != null) {
+        if (req.type && TYPE_LIST.indexOf(req.type) === -1) throw appLoi_("Type không hợp lệ");
+        if (req.trangThai && ["Active", "Inactive", "Left"].indexOf(req.trangThai) === -1) throw appLoi_("Trạng thái không hợp lệ");
+        var info = docDanhSach(appSs_()).info[ten2], sh2 = appSs_().getSheetByName(ROSTER_SHEET);
+        if (info) {
+          var typeMoi = req.type || info.type;
+          if (req.type) sh2.getRange(info.row, COL_POS).setValue(req.type);
+          // Guest không có trạng thái; Player/Stu mặc định Active
+          sh2.getRange(info.row, COL_STATUS).setValue(typeMoi === "Guest" ? "" : (req.trangThai || info.rawStatus || "Active"));
+          appCapNhatSiSo_();
+        }
       }
     } finally { l.releaseLock(); }
     var ctx = appCtx_();
@@ -3665,10 +3711,10 @@ function appCapNhatSiSo_() {
   var info = docDanhSach(ss).info, dem = { all: 0, a: 0, i: 0, l: 0, chua: 0 };
   var dq = dauQuy_(m), thangQuy = dq <= m ? dq : m;   // ô tích của quý đang chạy
   Object.keys(info).forEach(function (n) {
-    var s = info[n].status.toLowerCase(); dem.all++;
+    var s = info[n].status.toLowerCase(); if (s === "guest") return; dem.all++;
     if (s === "left") dem.l++; else if (s === "inactive") dem.i++;
     else if (s === "active" || s === "a") { dem.a++; if (!info[n].paid[thangQuy - 1]) dem.chua++; }
-    // "Guest" = tham gia ngắn hạn (thử việc, khách mời, chỉ đá giải): miễn quỹ CLB, không tính vào Đang sinh hoạt / Chưa góp quỹ (v20)
+    // Type Guest (v21): không tính vào sĩ số / Đang sinh hoạt / Chưa góp quỹ
   });
   var v = tc.getRange(1, 1, 20, 20).getValues();
   [["Sĩ số", dem.all], ["Đã rời đội", dem.l], ["Tạm nghỉ", dem.i], ["Đang sinh hoạt", dem.a], ["Chưa góp quỹ", dem.chua]].forEach(function (x) {
@@ -4935,7 +4981,7 @@ APP_API.dangKyGiai = { run: function (req, me) {
 
 
 
-var APP_VI_TRI = ["Thủ môn", "Hậu vệ", "Tiền vệ", "Tiền đạo"];
+var APP_VI_TRI = ["GK", "DF", "MF", "FW"];
 var APP_MUC_MAX = 10;   // thang trình độ 1–10
 APP_COT.GD = APP_COT.GD.concat(["Đội trưởng 1", "Đội phó 1", "Đội trưởng 2", "Đội phó 2", "Logo 1", "Logo 2", "Đã chia thẻ"]);
 APP_TAB.PT = "PHẠT THẺ TEAM";
@@ -4947,7 +4993,7 @@ APP_COT.PT = ["Mã giải", "Team", "Họ và tên", "Số tiền", "Đã nộp"
 /** Danh sách cầu thủ đăng ký giải: đội trưởng, đội phó lên đầu, rồi GK → SV → TV (A–Z theo tên cuối).
  *  Tab PHÍ GIẢI có cột "Đăng ký" đánh dấu (x / có) → chỉ lấy người được đánh dấu. Tối đa GIAI.soSuat người. */
 function appDsDangKyGiai_() {
-  var ctx = appCtx_(), NHOM = { GK: 0, Stu: 1, TV: 2 }, VT = { "Thủ môn": "GK" };
+  var ctx = appCtx_(), NHOM = { GK: 0, Stu: 1, TV: 2 }, VT = {};
   var tenCuoi = function (n) { var p = String(n).split(" "); return p[p.length - 1] + " " + p.slice(0, -1).reverse().join(" "); };
   var chon = appChonDangKy_();
   var uuTien = function (n) { return n === GIAI.doiTruong ? 0 : n === GIAI.doiPho ? 1 : 2; };
@@ -4972,7 +5018,7 @@ function appChonDangKy_() {
 function appDkGiai_() {
   var sh = appSs_().getSheetByName(GIAI.tab), out = {}; if (!sh) return out;
   var v = sh.getDataRange().getValues(), h = v[0].map(function (x) { return normalize(x).trim(); });
-  var c = { ten: h.indexOf("ho va ten"), loai: h.indexOf("loai"), phi: h.indexOf("phi giai"), da: h.indexOf("da dong giai"), con: h.indexOf("con thieu"), gc: h.indexOf("ghi chu"), dk: h.indexOf("dang ky") };
+  var c = { ten: h.indexOf("ho va ten"), loai: h.indexOf("type") >= 0 ? h.indexOf("type") : h.indexOf("loai"), phi: h.indexOf("phi giai"), da: h.indexOf("da dong giai"), con: h.indexOf("con thieu"), gc: h.indexOf("ghi chu"), dk: h.indexOf("dang ky") };
   for (var r = 1; r < v.length; r++) {
     var n = String(v[r][c.ten]).trim(); if (!n) continue;
     var d = c.dk < 0 ? "" : normalize(v[r][c.dk]).trim();
@@ -4984,11 +5030,11 @@ function appGhiDkGiai_(ten, tt, ghiChu) {
   var sh = appSs_().getSheetByName(GIAI.tab); if (!sh) throw appLoi_("Không thấy tab " + GIAI.tab);
   var m = appDkGiai_(), x = m[ten], info = docDanhSach(appSs_()).info[ten];
   if (!info) throw appLoi_("Không thấy " + ten + " trong sổ quỹ");
-  var phi = tt === "da" ? phiGiai_(info.pos) : 0, loai = info.pos === "Stu" ? "SV" : info.pos;
+  var phi = tt === "da" ? phiGiai_(info.pos) : 0, loai = info.type;
   if (!x) {
     var hd = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0], row = hd.map(function () { return ""; });
     var dat = function (key, val) { var i = hd.map(function (y) { return normalize(y).trim(); }).indexOf(key); if (i >= 0) row[i] = val; };
-    dat("ho va ten", ten); dat("loai", loai); dat("phi giai", phi); dat("da dong giai", 0); dat("con thieu", phi); dat("quy dong dan", 0);
+    dat("ho va ten", ten); dat("type", loai); dat("loai", loai); dat("phi giai", phi); dat("da dong giai", 0); dat("con thieu", phi); dat("quy dong dan", 0);
     dat("ghi chu", ghiChu || ""); dat("dang ky", tt === "da" ? "x" : tt === "cho" ? "chờ" : "");
     sh.appendRow(row); return;
   }
@@ -5023,8 +5069,8 @@ APP_API.dsDkGiai = { quyen: "admin", run: function () {
   var m = appDkGiai_(), ds = docDanhSach(appSs_()), out = { ten: GIAI.ten, mo: GIAI.moDangKy, cho: [], da: [] };
   Object.keys(m).forEach(function (n) {
     if (m[n].tt === "chua") return;
-    var pos = (ds.info[n] || {}).pos || "", phi = phiGiai_(pos);
-    (m[n].tt === "cho" ? out.cho : out.da).push({ ten: n, nick: nick(n, true), loai: pos === "Stu" ? "SV" : pos, phi: phi, da: m[n].da });
+    var inf = ds.info[n] || {}, pos = inf.pos || "", phi = phiGiai_(pos);
+    (m[n].tt === "cho" ? out.cho : out.da).push({ ten: n, nick: nick(n, true), loai: (inf.type || "") + (pos === "GK" ? " · GK" : ""), phi: phi, da: m[n].da });
   });
   out.da.sort(function (a, b) { return a.nick.localeCompare(b.nick, "vi"); });
   return out;
@@ -5143,9 +5189,8 @@ function appPdfDangKy_() {
 /** Chạy tay 1 lần trong trình soạn thảo để cấp quyền Google Docs và thử tạo PDF danh sách đăng ký. */
 function xemThuPdfDangKy() { Logger.log(JSON.stringify(appPdfDangKy_())); }
 function appViTri_(h, pos) {
-  var v = appStr_((h || {})["Vị trí đá"]); if (v) return v;
-  var p = String(pos || "").toUpperCase().replace(/\s/g, "");
-  return p === "GK" ? "Thủ môn" : /^(CD|CB|LB|RB|DF|SW)$/.test(p) ? "Hậu vệ" : /^(MF|MD|CM|DM|AM|LM|RM)$/.test(p) ? "Tiền vệ" : /^(ST|FW|CF|LW|RW)$/.test(p) ? "Tiền đạo" : "";
+  var v = viTriChuan_((h || {})["Vị trí đá"]); if (v) return v;
+  return String(pos || "").toUpperCase() === "GK" ? "GK" : "";
 }
 function appTrinhDo_(h) { var b = appSo_((h || {})["Trình độ BCS"]), t = appSo_((h || {})["Trình độ tự nhận"]); return { muc: b || t || 0, bcs: b || 0, tuNhan: t || 0 }; }
 

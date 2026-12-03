@@ -665,7 +665,7 @@
     if (v.hanChe) h += '<div class="banner ' + (v.hanChe.muc === "CAM" ? "bad" : "warn") + '"><b>' + (v.hanChe.muc === "CAM" ? "⛔ Đang bị cấm thi đấu" : "⚠️ Đang bị hạn chế: vào sân từ phút 46") + "</b>" + esc(v.hanChe.lyDo) + ". Đóng xong là tự gỡ.</div>";
     else if (!v.quy && !v.phat && !v.theDoi && !v.giai) h += '<div class="banner ok"><b>✅ Bạn không nợ gì</b>' + (v.guest ? "Không nợ khoản nào." : "Quỹ quý này đã đóng, không nợ phạt. Uy tín!") + "</div>";
     var tenQ = function (s) { return s === 12 ? "T12–T2" : "T" + s + "–T" + (s + 2); }, qn = v.quy && v.quy.thang ? v.quy.thang : [];
-    if (v.guest) h += '<div class="card"><h2>Quỹ CLB<span class="r">Miễn</span></h2><div class="muted">Bạn đang là <b>Guest</b> (thử việc, khách mời hoặc chỉ đá giải): không đóng quỹ CLB, không bắt buộc vote/check-in Chủ nhật. Muốn sinh hoạt nội bộ thì báo admin.</div></div>';
+    if (v.guest) h += '<div class="card"><h2>Quỹ CLB<span class="r">Miễn</span></h2><div class="muted">Bạn là <b>Guest</b> (thử việc, khách mời hoặc chỉ đá giải): không đóng quỹ CLB, không điểm danh/vote/check-in. Tham gia giải hoặc giao hữu thì đóng phí tại đó. Muốn thành thành viên thì báo admin.</div></div>';
     else {
     h += '<div class="card"><h2>Quỹ năm 2026<span class="r">' + vnd(v.rate) + '/quý</span></h2><div class="months">';
     for (var k = 1; k <= 12; k++) {
@@ -715,7 +715,7 @@
     var me = S.d.me, cc = me.chuyenCan || {};
     var h = '<div class="card"><div class="prof"><label class="av avp" title="Đổi ảnh đại diện">' + (me["Ảnh đại diện"] ? '<img src="' + esc(anhUrl(me["Ảnh đại diện"], 300)) + '" alt="">' : esc(viet(me.nick))) + '<i>📷</i><input type="file" accept="image/*" id="avIn" hidden></label><div><div class="big" style="font-size:22px">' + esc(me.nick) + '</div><div class="muted">' + esc(me.ten) + "</div>" +
       '<div style="margin-top:6px">' + (me.roles || []).map(function (r) { return '<span class="pill dark">' + esc(r) + "</span> "; }).join("") + (me.Team ? '<span class="pill">' + esc(me.Team) + "</span>" : "") + "</div></div></div>" +
-      '<div class="kv"><div><span>Vị trí</span><b>' + esc(({ Stu: "SV" })[me.viTri] || me.viTri || "—") + '</b></div><div><span>Số áo</span><b>' + esc(me["Số áo"] || "—") + "</b></div>" +
+      '<div class="kv"><div><span>Type · Vị trí</span><b>' + esc((me.type || "—") + (me.viTriDa ? " · " + me.viTriDa : "")) + '</b></div><div><span>Số áo</span><b>' + esc(me["Số áo"] || "—") + "</b></div>" +
       '<div><span>Chuyên cần</span><b>' + (cc.tyLe == null ? "—" : cc.tyLe + "%") + '</b></div><div><span>Số trận có mặt</span><b>' + (cc.tong ? cc.coMat + "/" + cc.tong : "—") + "</b></div></div>" +
       (me["Ảnh đại diện"] ? "" : '<div class="banner warn" style="margin:12px 0 0"><b>📷 Thêm ảnh đại diện</b>Bấm vào ô tròn để chụp/chọn ảnh chân dung rõ mặt (dùng cho hồ sơ đăng ký giải).</div>') + "</div>";
     h += '<div class="card"><h2>Thông tin cá nhân</h2>' +
@@ -892,8 +892,10 @@
     box.innerHTML = '<div class="row" style="margin-bottom:10px"><label class="av avp sm">' + (m["Ảnh đại diện"] ? '<img src="' + esc(anhUrl(m["Ảnh đại diện"], 200)) + '" alt="">' : esc(viet(m.nick))) + '<i>📷</i><input type="file" accept="image/*" id="avTv" hidden></label><span class="muted">' + (m["Ảnh đại diện"] ? "Bấm ảnh để đổi" : "Chưa có ảnh · bấm để tải ảnh hộ") + "</span></div>" +
       inp("Vai trò", "text", "Thành viên / Sao đỏ / Đội trưởng…") +
       '<div class="muted" style="font-size:12.5px">Nhiều vai trò cách nhau dấu phẩy. Có: ' + esc(S.d.cauHinh.vaiTro.join(", ")) + "</div>" +
-      '<div class="grid2">' + sel("Team", [""].concat(S.d.cauHinh.teams), m.Team) + sel("Trạng thái", ["Active", "Inactive", "Left", "Guest"], m.trangThai) + "</div>" +
-      '<div class="grid2">' + sel("Loại", ["Chính thức", "Thử việc", "Danh dự", "Khách mời"], m["Loại"] || "Chính thức") + inp("Số áo", "tel") + "</div>" +
+      '<div class="grid2">' + sel("Team", [""].concat(S.d.cauHinh.teams), m.Team) + sel("Type", ["Player", "Stu", "Guest"], m.type || "Player") + "</div>" +
+      '<div class="grid2">' + sel("Trạng thái", ["", "Active", "Inactive", "Left"], m.trangThai) + sel("Vị trí đá", [""].concat(S.d.cauHinh.viTri || []), m.viTriDa || "") + "</div>" +
+      '<div class="muted" style="font-size:12.5px">Guest: để trống Trạng thái (không đóng quỹ, không điểm danh). Vị trí GK được tính mức quỹ GK.</div>' +
+      '<div class="grid2">' + inp("Số áo", "tel") + "<div></div></div>" +
       '<div class="grid2">' + inp("Nghỉ từ", "date") + inp("Nghỉ đến", "date") + "</div>" +
       '<div class="grid2">' + inp("Ngày vào", "date") + inp("Ngày rời", "date") + "</div>" + inp("Ghi chú") +
       '<label class="row muted" style="margin-top:10px"><input type="checkbox" id="resetPin"> Đặt lại PIN (' + (m.coPin ? "đã có PIN" : "chưa tạo PIN") + ")</label>" +
@@ -904,7 +906,7 @@
       var sv = box.querySelector('[data-f="Số áo"]').value.trim(), tr = sv ? trungSoAo(sv, m.ten) : null;
       if (tr) return toast("Số áo " + (+sv) + " đang là của " + tr.nick + ", chọn số khác", true);
       var o = { ten2: m.ten, datLaiPin: document.getElementById("resetPin").checked, goThietBi: document.getElementById("goTb").checked };
-      box.querySelectorAll("[data-f]").forEach(function (e) { if (e.dataset.f === "Trạng thái") o.trangThai = e.value; else o[e.dataset.f] = e.value; });
+      box.querySelectorAll("[data-f]").forEach(function (e) { if (e.dataset.f === "Trạng thái") o.trangThai = e.value; else if (e.dataset.f === "Type") o.type = e.value; else o[e.dataset.f] = e.value; });
       run(this, api("suaThanhVien", o), "Đã lưu " + m.nick).then(function (r) { var i = S.tv.indexOf(m); S.tv[i] = r; capNhatSoAo(m.ten, r["Số áo"], m.nick); veTvForm(r); }).catch(function () {});
     };
   }
