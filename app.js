@@ -663,8 +663,10 @@
     if (!v) { el.innerHTML = '<div class="card empty">Bạn chưa có trong sổ quỹ tab 2026. Nhờ Thủ quỹ kiểm tra.</div>'; return; }
     var h = "";
     if (v.hanChe) h += '<div class="banner ' + (v.hanChe.muc === "CAM" ? "bad" : "warn") + '"><b>' + (v.hanChe.muc === "CAM" ? "⛔ Đang bị cấm thi đấu" : "⚠️ Đang bị hạn chế: vào sân từ phút 46") + "</b>" + esc(v.hanChe.lyDo) + ". Đóng xong là tự gỡ.</div>";
-    else if (!v.quy && !v.phat && !v.theDoi && !v.giai) h += '<div class="banner ok"><b>✅ Bạn không nợ gì</b>Quỹ quý này đã đóng, không nợ phạt. Uy tín!</div>';
+    else if (!v.quy && !v.phat && !v.theDoi && !v.giai) h += '<div class="banner ok"><b>✅ Bạn không nợ gì</b>' + (v.chiGiai ? "Không nợ phí giải." : "Quỹ quý này đã đóng, không nợ phạt. Uy tín!") + "</div>";
     var tenQ = function (s) { return s === 12 ? "T12–T2" : "T" + s + "–T" + (s + 2); }, qn = v.quy && v.quy.thang ? v.quy.thang : [];
+    if (v.chiGiai) h += '<div class="card"><h2>Quỹ CLB<span class="r">Miễn</span></h2><div class="muted">Bạn đăng ký <b>chỉ đá giải</b>: không đóng quỹ CLB, không bắt buộc vote/check-in Chủ nhật. Muốn sinh hoạt nội bộ thì báo admin.</div></div>';
+    else {
     h += '<div class="card"><h2>Quỹ năm 2026<span class="r">' + vnd(v.rate) + '/quý</span></h2><div class="months">';
     for (var k = 1; k <= 12; k++) {
       var cls = v.thang[k - 1] ? "paid" : (v.noCu.indexOf(k) !== -1 || qn.indexOf(k) !== -1) ? "owe" : "";
@@ -673,6 +675,7 @@
     h += '</div><div class="legend"><span><i style="background:#0A2E52"></i>Đã đóng</span><span><i style="background:#FBF3DF;outline:1px solid #C5A059"></i>Cần đóng</span><span><i style="background:#EFEDE2"></i>Chưa tới / miễn</span></div>' +
       (v.nay && v.day <= 10 ? '<div class="muted" style="margin-top:10px">Hạn đóng quỹ quý này: hết ngày 10.</div>' : "") +
       '<div class="muted" style="margin-top:8px;font-size:12.5px">Quỹ đóng theo quý: T12–T2 · T3–T5 · T6–T8 · T9–T11.' + (v.dongDan ? " Đã đóng dần " + vnd(v.dongDan) + "." : "") + "</div></div>";
+    }
     var dg = v.dkGiai;
     if (dg && dg.tt !== "da" && (dg.mo || dg.tt === "cho")) h += '<div class="card"><h2>🏆 ' + esc(dg.ten) + "</h2>" + (dg.tt === "cho"
       ? '<div class="muted">⏳ Bạn đã đăng ký, đang chờ admin duyệt. Được duyệt thì có tên trong danh sách thi đấu và đóng phí giải ' + vnd(dg.phi) + ' (đã gồm áo đấu).</div><button class="btn sm ghost" id="dkGiaiHuy" style="margin-top:10px">Huỷ đăng ký</button>'
@@ -889,7 +892,7 @@
     box.innerHTML = '<div class="row" style="margin-bottom:10px"><label class="av avp sm">' + (m["Ảnh đại diện"] ? '<img src="' + esc(anhUrl(m["Ảnh đại diện"], 200)) + '" alt="">' : esc(viet(m.nick))) + '<i>📷</i><input type="file" accept="image/*" id="avTv" hidden></label><span class="muted">' + (m["Ảnh đại diện"] ? "Bấm ảnh để đổi" : "Chưa có ảnh · bấm để tải ảnh hộ") + "</span></div>" +
       inp("Vai trò", "text", "Thành viên / Sao đỏ / Đội trưởng…") +
       '<div class="muted" style="font-size:12.5px">Nhiều vai trò cách nhau dấu phẩy. Có: ' + esc(S.d.cauHinh.vaiTro.join(", ")) + "</div>" +
-      '<div class="grid2">' + sel("Team", [""].concat(S.d.cauHinh.teams), m.Team) + sel("Trạng thái", ["Active", "Inactive", "Left"], m.trangThai) + "</div>" +
+      '<div class="grid2">' + sel("Team", [""].concat(S.d.cauHinh.teams), m.Team) + sel("Trạng thái", ["Active", "Inactive", "Left", "Giải"], m.trangThai) + "</div>" +
       '<div class="grid2">' + sel("Loại", ["Chính thức", "Thử việc", "Danh dự", "Khách mời"], m["Loại"] || "Chính thức") + inp("Số áo", "tel") + "</div>" +
       '<div class="grid2">' + inp("Nghỉ từ", "date") + inp("Nghỉ đến", "date") + "</div>" +
       '<div class="grid2">' + inp("Ngày vào", "date") + inp("Ngày rời", "date") + "</div>" + inp("Ghi chú") +
