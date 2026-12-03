@@ -561,8 +561,9 @@
     if (!S.dash) { choTai(el); api("dashboard").then(function (r) { S.dash = r; if (S.tab === "tq") veTq(el); }).catch(function (e) { el.innerHTML = '<div class="err">' + esc(e.message) + "</div>"; }); return; }
     var D = S.dash, sd = D.soDu, t = D.thang, g = D.gop, h = "";
     var soDu = sd.bank != null ? sd.bank : sd.so;
-    h += '<div class="hero"><div class="lbl" style="color:#1CA39E">QUỸ ĐANG CÓ</div><div class="when" style="font-size:34px">' + vnd(soDu) + '</div><div class="where">' +
-      (sd.bank != null ? (sd.khop ? "✅ Khớp từng đồng với ngân hàng" : "Sổ ghi " + vnd(sd.so) + " · thủ quỹ đang đối chiếu") + (sd.luc ? " · cập nhật " + esc(sd.luc) : "") : "Theo sổ quỹ T" + D.m) + "</div></div>";
+    h += '<div class="hero"><div class="lbl" style="color:#1CA39E">TÀI KHOẢN QUỸ</div><div class="when" style="font-size:34px">' + vnd(soDu) + '</div><div class="where">' +
+      (sd.bank != null ? (sd.khop ? "✅ Khớp từng đồng với ngân hàng" : "Sổ ghi " + vnd(sd.so) + " · thủ quỹ đang đối chiếu") + (sd.luc ? " · cập nhật " + esc(sd.luc) : "") : "Theo sổ quỹ T" + D.m) + "</div>" +
+      (sd.giai ? '<div class="where" style="margin-top:6px">Quỹ CLB <b>' + vnd(sd.clb) + '</b> · Quỹ giải <b' + (sd.giai < 0 ? ' style="color:#c0392b"' : "") + ">" + (sd.giai < 0 ? "−" + vnd(-sd.giai) : vnd(sd.giai)) + "</b></div>" : "") + "</div>";
     if (t) {
       var lech = t.thu - t.chi;
       h += '<div class="kpis"><div><span>Thu T' + D.m + '</span><b class="pos">+' + tr(t.thu) + '</b></div><div><span>Chi T' + D.m + '</span><b class="neg">−' + tr(t.chi) + '</b></div>' +
