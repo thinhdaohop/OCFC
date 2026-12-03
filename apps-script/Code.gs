@@ -5,6 +5,8 @@
  *   + phí giải Cúp Tứ Hùng YMY Mùa Ấm 2026 (TV 1.000.000đ, GK/SV 500.000đ) – tab PHÍ GIẢI.
  *   Tiền vào: trừ phí giải còn thiếu trước (CHỈ người có "x" ở cột Đăng ký), phần còn lại vào quỹ (đủ quý thì tick, lẻ giữ ở "Quỹ đóng dần").
  *   v17: tiền giải ghi riêng ở tab QUỸ GIẢI (sổ thu/chi riêng), không cộng vào THU CHI / tab 2026. Số dư tài khoản = Quỹ CLB + Quỹ giải.
+ *   v19: trạng thái "Giải" ở tab 2026 = chỉ đá giải: miễn quỹ CLB, không bắt vote/check-in nội bộ, vẫn đăng ký giải & đóng phí giải. Admin đổi trong form thành viên.
+ *   v18: nút "Đăng ký đá giải" trong app → cột Đăng ký tab PHÍ GIẢI = "chờ" → admin duyệt ("x", phát sinh phí giải) / không duyệt / rút. Báo nhóm Zalo.
  *   v17: khoản chi nhận diện theo SỔ trước (giải: le phi / tham du giai / hoan phi giai → QUỸ GIẢI), bỏ từ khoá "cup" ở Quà tặng; thêm bib, cờ lưu niệm, băng đeo tay vào Dụng cụ.
  *   ND chỉ ghi quỹ (không nhắc giải) và chẵn quý → vào quỹ luôn. ND ghi giai/tuhung/cup → phí giải.
  * Khác biệt: lỗi thi đấu / thẻ = 0đ (chỉ ghi nhận), mọi lỗi nội quy đồng giá 50.000đ/lỗi;
@@ -63,7 +65,7 @@ function tenQuy_(s) { return s === 12 ? "T12–T2" : "T" + s + "–T" + (s + 2);
 /** Phí giải Cúp Tứ Hùng YMY Mùa Ấm 2026 – trừ trước, phần còn lại vào quỹ. Mức từng người: tab PHÍ GIẢI. */
 var GIAI = { ten: "Cúp Tứ Hùng YMY Mùa Ấm 2026", tab: "PHÍ GIẢI", TV: 1000000, GK: 500000,
   doiTruong: "Nguyễn Đức Thắng", doiPho: "Đào Hợp Thịnh",          // in trên danh sách đăng ký thi đấu
-  soSuat: 0, trang1: 12, moiTrang: 16,                               // soSuat 0 = in toàn bộ; chốt 25 người thì đặt 25 (trang 1 = 12, trang sau = 13)
+  soSuat: 0, trang1: 12, moiTrang: 16, moDangKy: true,               // moDangKy: false = khoá nút "Đăng ký đá giải" trong app                               // soSuat 0 = in toàn bộ; chốt 25 người thì đặt 25 (trang 1 = 12, trang sau = 13)
   mauA4: "1HEfNWMn4Qsfm4F1dWrBPfBA74m4YOL2XKeYPBGFKzpg" };          // file Slides mẫu khổ A4 dọc (thư mục code) – KHÔNG XOÁ                                         // 25 ô: trang 1 = 12, trang 2 = 13
 function phiGiai_(pos) { return (pos === "GK" || pos === "Stu") ? GIAI.GK : GIAI.TV; }
 
@@ -3201,10 +3203,11 @@ function appVi_(ten, ctx) {
   var thangDong = x.cu.concat(x.nay ? [x.quyNay || ctx.m] : []), ascii = appAscii_(ten);
   var hc = appHanChe_(ctx, null, [])[ten] || null;
   return {
-    m: ctx.m, day: ctx.day, thang: p.paid, rate: x.rate, noCu: x.cu, nay: x.nay, phat: x.phat, tamUng: x.tamUng, hanChe: hc,
+    m: ctx.m, day: ctx.day, thang: p.paid, rate: x.rate, chiGiai: /^giai$/i.test(normalize(p.status).trim()), noCu: x.cu, nay: x.nay, phat: x.phat, tamUng: x.tamUng, hanChe: hc,
     quy: thangDong.length ? { tien: Math.max(0, thangDong.length * x.rate - (x.dongDan || 0)), thang: thangDong, quy: thangDong.map(tenQuy_), nd: ascii + " QUY T" + thangDong.join(" T") } : null,
     dongDan: x.dongDan || 0,
     giai: x.giai, phiGiai: x.phiGiai, tenGiai: GIAI.ten, giaiQr: x.giai ? { tien: x.giai, nd: ascii + " PHI GIAI" } : null,
+    dkGiai: { ten: GIAI.ten, mo: GIAI.moDangKy, tt: (appDkGiai_()[ten] || {}).tt || "chua", phi: phiGiai_(p.pos) },
     phatQr: x.phat ? { tien: x.phat, nd: ascii + " PHAT" } : null,
     theDoi: x.theDoi, theDoiQr: x.theDoi ? { tien: x.theDoi, nd: ascii + " THE DOI" } : null,
     nganHang: propStr_("BANK_NAME", "BIDV"), stk: propStr_("ACCOUNT_STK", DEFAULT_STK), chuTk: propStr_("BANK_OWNER", "")
@@ -3595,7 +3598,7 @@ var APP_API = {
       if (req.goThietBi) o["Thiết bị"] = "";
       appSua_("HS", h._row, o);
       if (req.trangThai) {
-        if (["Active", "Inactive", "Left"].indexOf(req.trangThai) === -1) throw appLoi_("Trạng thái không hợp lệ");
+        if (["Active", "Inactive", "Left", "Giải"].indexOf(req.trangThai) === -1) throw appLoi_("Trạng thái không hợp lệ");
         var info = docDanhSach(appSs_()).info[ten2];
         if (info) { appSs_().getSheetByName(ROSTER_SHEET).getRange(info.row, COL_STATUS).setValue(req.trangThai); appCapNhatSiSo_(); }
       }
@@ -3658,13 +3661,16 @@ function appThuMucAnh_() {
 /** Cập nhật sĩ số trên T[tháng]-THU CHI theo trạng thái tab 2026 (bỏ qua ô công thức). */
 function appCapNhatSiSo_() {
   var ss = appSs_(), m = +appFmt_(new Date(), "M"), tc = tabThang(ss, m, "THU CHI"); if (!tc) return;
-  var info = docDanhSach(ss).info, dem = { all: 0, a: 0, i: 0, l: 0 };
+  var info = docDanhSach(ss).info, dem = { all: 0, a: 0, i: 0, l: 0, chua: 0 };
+  var dq = dauQuy_(m), thangQuy = dq <= m ? dq : m;   // ô tích của quý đang chạy
   Object.keys(info).forEach(function (n) {
     var s = info[n].status.toLowerCase(); dem.all++;
-    if (s === "left") dem.l++; else if (s === "inactive") dem.i++; else if (s === "active" || s === "a") dem.a++;
+    if (s === "left") dem.l++; else if (s === "inactive") dem.i++;
+    else if (s === "active" || s === "a") { dem.a++; if (!info[n].paid[thangQuy - 1]) dem.chua++; }
+    // "Giải" = chỉ đá giải: miễn quỹ CLB, không tính vào Đang sinh hoạt / Chưa góp quỹ (v19)
   });
   var v = tc.getRange(1, 1, 20, 20).getValues();
-  [["Sĩ số", dem.all], ["Đã rời đội", dem.l], ["Tạm nghỉ", dem.i], ["Đang sinh hoạt", dem.a]].forEach(function (x) {
+  [["Sĩ số", dem.all], ["Đã rời đội", dem.l], ["Tạm nghỉ", dem.i], ["Đang sinh hoạt", dem.a], ["Chưa góp quỹ", dem.chua]].forEach(function (x) {
     var pos = timO(v, x[0]); if (!pos) return;
     var c = tc.getRange(pos.r + 1, pos.c + 2); if (!c.getFormula()) c.setValue(x[1]);
   });
@@ -4959,6 +4965,92 @@ function appChonDangKy_() {
   var m = {}; for (var r = 1; r < v.length; r++) if (/^(x|co|1|v|yes|true)$/.test(normalize(v[r][cD]).trim())) m[String(v[r][cT]).trim()] = 1;
   return Object.keys(m).length ? m : null;
 }
+
+// ---------- ĐĂNG KÝ ĐÁ GIẢI (v18): thành viên bấm đăng ký → admin duyệt → "x" ở cột Đăng ký tab PHÍ GIẢI ----------
+/** Cột Đăng ký: "x" = đã duyệt (vào danh sách thi đấu, phải đóng phí giải) · "chờ" = chờ admin duyệt · trống = đá nội bộ. */
+function appDkGiai_() {
+  var sh = appSs_().getSheetByName(GIAI.tab), out = {}; if (!sh) return out;
+  var v = sh.getDataRange().getValues(), h = v[0].map(function (x) { return normalize(x).trim(); });
+  var c = { ten: h.indexOf("ho va ten"), loai: h.indexOf("loai"), phi: h.indexOf("phi giai"), da: h.indexOf("da dong giai"), con: h.indexOf("con thieu"), gc: h.indexOf("ghi chu"), dk: h.indexOf("dang ky") };
+  for (var r = 1; r < v.length; r++) {
+    var n = String(v[r][c.ten]).trim(); if (!n) continue;
+    var d = c.dk < 0 ? "" : normalize(v[r][c.dk]).trim();
+    out[n] = { row: r + 1, c: c, tt: /^(x|co|1|v|yes|true)$/.test(d) ? "da" : d === "cho" ? "cho" : "chua", da: c.da < 0 ? 0 : soTien_(v[r][c.da]), gc: c.gc < 0 ? "" : String(v[r][c.gc] || "") };
+  }
+  return out;
+}
+function appGhiDkGiai_(ten, tt, ghiChu) {
+  var sh = appSs_().getSheetByName(GIAI.tab); if (!sh) throw appLoi_("Không thấy tab " + GIAI.tab);
+  var m = appDkGiai_(), x = m[ten], info = docDanhSach(appSs_()).info[ten];
+  if (!info) throw appLoi_("Không thấy " + ten + " trong sổ quỹ");
+  var phi = tt === "da" ? phiGiai_(info.pos) : 0, loai = info.pos === "Stu" ? "SV" : info.pos;
+  if (!x) {
+    var hd = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0], row = hd.map(function () { return ""; });
+    var dat = function (key, val) { var i = hd.map(function (y) { return normalize(y).trim(); }).indexOf(key); if (i >= 0) row[i] = val; };
+    dat("ho va ten", ten); dat("loai", loai); dat("phi giai", phi); dat("da dong giai", 0); dat("con thieu", phi); dat("quy dong dan", 0);
+    dat("ghi chu", ghiChu || ""); dat("dang ky", tt === "da" ? "x" : tt === "cho" ? "chờ" : "");
+    sh.appendRow(row); return;
+  }
+  var c = x.c, r = x.row;
+  if (c.dk >= 0) sh.getRange(r, c.dk + 1).setValue(tt === "da" ? "x" : tt === "cho" ? "chờ" : "");
+  if (c.phi >= 0) sh.getRange(r, c.phi + 1).setValue(phi);
+  if (c.con >= 0) sh.getRange(r, c.con + 1).setValue(Math.max(0, phi - x.da));
+  if (ghiChu && c.gc >= 0) sh.getRange(r, c.gc + 1).setValue((x.gc ? x.gc + " · " : "") + ghiChu);
+}
+function appBaoNhomDk_(text) { try { guiZaloToi(PropertiesService.getScriptProperties().getProperty("ZALO_CHAT_ID"), text); } catch (e) { Logger.log(e); } }
+
+/** Thành viên: đăng ký / huỷ đăng ký (khi còn chờ duyệt). */
+APP_API.dkGiai = { run: function (req, me) {
+  var l = appKhoa_();
+  try {
+    var x = appDkGiai_()[me.ten], tt = x ? x.tt : "chua";
+    if (req.huy) {
+      if (tt === "da") throw appLoi_("Bạn đã có tên trong danh sách thi đấu. Muốn rút thì báo admin (liên quan phí giải và áo đấu).");
+      if (tt === "cho") appGhiDkGiai_(me.ten, "chua", appFmt_(new Date(), "dd/MM") + " tự huỷ đăng ký");
+    } else {
+      if (!GIAI.moDangKy) throw appLoi_("Đã khoá đăng ký " + GIAI.ten);
+      if (tt !== "chua") throw appLoi_(tt === "da" ? "Bạn đã có tên trong danh sách thi đấu" : "Bạn đã đăng ký, đang chờ admin duyệt");
+      appGhiDkGiai_(me.ten, "cho", appFmt_(new Date(), "dd/MM HH:mm") + " đăng ký qua app");
+      appBaoNhomDk_(tin_("📝 ĐĂNG KÝ ĐÁ GIẢI", [nick(me.ten, true) + " vừa đăng ký đá " + GIAI.ten + ". Admin vào app duyệt nhé 👀"]));
+    }
+  } finally { l.releaseLock(); }
+  return { vi: appVi_(me.ten, appCtx_()) };
+} };
+
+/** Admin: danh sách chờ duyệt + đã duyệt. */
+APP_API.dsDkGiai = { quyen: "admin", run: function () {
+  var m = appDkGiai_(), ds = docDanhSach(appSs_()), out = { ten: GIAI.ten, mo: GIAI.moDangKy, cho: [], da: [] };
+  Object.keys(m).forEach(function (n) {
+    if (m[n].tt === "chua") return;
+    var pos = (ds.info[n] || {}).pos || "", phi = phiGiai_(pos);
+    (m[n].tt === "cho" ? out.cho : out.da).push({ ten: n, nick: nick(n, true), loai: pos === "Stu" ? "SV" : pos, phi: phi, da: m[n].da });
+  });
+  out.da.sort(function (a, b) { return a.nick.localeCompare(b.nick, "vi"); });
+  return out;
+} };
+
+/** Admin: duyệt (vào danh sách, phát sinh phí giải) · từ chối (về đá nội bộ) · rút người đã duyệt (phí giải về 0, tiền đã đóng xử lý khi quyết toán). */
+APP_API.duyetDkGiai = { quyen: "admin", run: function (req, me) {
+  var ten = String(req.ten2 || "").trim(), hd = String(req.hanhDong || "");
+  var l = appKhoa_();
+  try {
+    var x = appDkGiai_()[ten], tt = x ? x.tt : "chua", ngay = appFmt_(new Date(), "dd/MM");
+    if (hd === "duyet") {
+      if (tt === "da") throw appLoi_(ten + " đã được duyệt");
+      appGhiDkGiai_(ten, "da", ngay + " " + me.ten + " duyệt");
+      var info = docDanhSach(appSs_()).info[ten] || {};
+      appBaoNhomDk_(tin_("✅ DANH SÁCH THI ĐẤU +1", [nick(ten, true) + " đã có tên đá " + GIAI.ten + ".",
+        "💳 Phí giải " + k(phiGiai_(info.pos)) + " (đã gồm áo đấu 220k). Nộp qua app: Quỹ › Ví của tôi › QR \"Phí giải\", nội dung TÊN + PHI GIAI."]));
+    } else if (hd === "tuchoi") {
+      if (tt !== "cho") throw appLoi_(ten + " không ở trạng thái chờ duyệt");
+      appGhiDkGiai_(ten, "chua", ngay + " " + me.ten + " không duyệt");
+    } else if (hd === "rut") {
+      if (tt !== "da") throw appLoi_(ten + " chưa có trong danh sách thi đấu");
+      appGhiDkGiai_(ten, "chua", ngay + " rút khỏi giải (" + me.ten + ")" + (x.da ? ", đã đóng " + k(x.da) + " → xử lý khi quyết toán" : ""));
+    } else throw appLoi_("Thao tác không hợp lệ");
+  } finally { l.releaseLock(); }
+  return APP_API.dsDkGiai.run(req, me);
+} };
 
 /** PDF A4 dọc (Google Slides): nền trắng ngà, logo góc trái, tiêu đề, đội trưởng/đội phó, 25 ô ảnh (12 + 13).
  *  Cần bật dịch vụ nâng cao "Google Slides API" (Dịch vụ › + › Google Slides API). */
