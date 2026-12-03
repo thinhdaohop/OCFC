@@ -7,7 +7,7 @@ _Cập nhật: 03/12/2026 (chiều)_
 |---|---|
 | App (PWA) | https://thinhdaohop.github.io/OCFC/ · repo riêng https://github.com/thinhdaohop/ocfc (ELP ở repo `elp-app`, không dùng chung) |
 | File quỹ | Google Sheet "QUỸ OCEAN CITY FC 2026" |
-| Apps Script | Code mới nhất **v19**: https://docs.google.com/document/d/1KmUilZ4ynwv1RLHDRTFyQJrsakt5hhoiBe34xs10kYE/edit |
+| Apps Script | Code mới nhất **v20** (đã deploy, Phiên bản 14): https://docs.google.com/document/d/1OVKEPbwdaPEg09zxMKiwvhAyOiksHHp2Rmi6XDQIMZw/edit |
 | Bot ngân hàng | MacroDroid (nhân bản từ macro ELP) → POST biến động BIDV về /exec |
 | Zalo bot | Đã thêm vào nhóm, có ZALO_CHAT_ID |
 | Màu / logo | Deep Ocean Blue #0A2E52 · Aqua Teal #1CA39E · Ivory #F8F8F1 · logo có chữ (`logo-full.png`) |
@@ -17,7 +17,7 @@ _Cập nhật: 03/12/2026 (chiều)_
 - **Phí giải Cúp Tứ Hùng YMY Mùa Ấm 2026:** TV 1tr · GK/SV 500k, **đã gồm áo đấu 220k**. Chỉ người có "x" ở cột Đăng ký (PHÍ GIẢI) mới phải đóng.
 - **Quỹ giải tách riêng (v17):** tab **QUỸ GIẢI** là sổ thu/chi riêng của giải. Số dư tài khoản = Quỹ CLB (T12-THU CHI) + Quỹ giải (QUỸ GIẢI!C4). Quyết toán giải: dư thì hoàn, thiếu thì thu thêm, chia theo tỷ lệ phí (TV 2 phần, GK/SV 1 phần) – cột J, K tab PHÍ GIẢI (tạm tính). Sổ âm = Quỹ CLB ứng trước.
 - **Áo đấu:** 32 bộ × 220k = 7.040.000 (Quỹ CLB trả trước). 23 áo của cầu thủ giải → Quỹ giải hoàn lại Quỹ CLB 5.060.000 (bút toán nội bộ). 9 áo dự phòng + cờ, băng đeo tay, áo bib → Quỹ CLB.
-- **Trạng thái tab 2026:** Active = sinh hoạt nội bộ (đóng quỹ, vote/check-in) · **Giải = chỉ đá giải (miễn hẳn quỹ CLB, không bắt vote/check-in)** · Inactive · Left. Chỉ admin đổi (form thành viên), khi thành viên yêu cầu. Đá giải hay không là thuộc tính riêng (cột Đăng ký ở PHÍ GIẢI).
+- **Trạng thái tab 2026:** Active = sinh hoạt nội bộ (đóng quỹ, vote/check-in) · **Guest = tham gia ngắn hạn, 1 hoặc vài trận: thử việc, khách mời, chỉ đá giải (miễn hẳn quỹ CLB, không bắt vote/check-in)** · Inactive · Left. Chỉ admin đổi (form thành viên), khi thành viên yêu cầu. Đá giải hay không là thuộc tính riêng (cột Đăng ký ở PHÍ GIẢI).
 - **GK = SV** ở giải và giao hữu (cùng được giảm). Chỉ quỹ CLB có mức riêng.
 - **Tiền về:** trừ phí giải trước (chỉ người đã đăng ký giải). Nội dung chỉ ghi "quỹ" và đúng bội số phí quý thì vào thẳng quỹ. Phần dư ghi "quỹ đóng dần".
 - **Phạt:** thi đấu/thẻ = 0đ; vi phạm nội quy = 50k/lần.
@@ -42,12 +42,13 @@ _Cập nhật: 03/12/2026 (chiều)_
 - [~] Bước 3 (đóng quỹ theo tháng): **huỷ 03/12** – giữ đóng theo quý như cũ.
 - [x] **Bước 4 (v18, app v=16, 03/12):** nút "✍️ Đăng ký đá giải" ở Quỹ › Ví của tôi → cột Đăng ký (PHÍ GIẢI) = "chờ", báo nhóm Zalo. Admin duyệt ở Ban Cán sự › Thành viên › "🏆 Đăng ký …": Duyệt ("x", phí giải theo vị trí, báo Zalo kèm hướng dẫn nộp) / Không / Rút (phí về 0, tiền đã đóng xử lý khi quyết toán). Thành viên tự huỷ được khi còn chờ; đã duyệt thì phải nhờ admin rút. Khoá đăng ký: `GIAI.moDangKy = false`. PDF danh sách thi đấu chỉ lấy người "x".
 - [x] **v19 (app v=17):** trạng thái "Giải" (chỉ đá giải, miễn quỹ): thêm vào dropdown tab 2026, ô đếm R6, form admin; Ví hiện "Quỹ CLB: Miễn"; sĩ số tự tính lại "Chưa góp quỹ". Chưa có ai ở trạng thái này – anh Thịnh báo khi có người yêu cầu.
+- [x] **v20 (app v=18, 03/12):** đổi trạng thái "Giải" → **Guest** (gộp thử việc, khách mời, chỉ đá giải). Sửa Code.gs, app.js, dropdown + ô đếm R6 tab 2026 ("Guest (miễn quỹ)"). Đã deploy Phiên bản 14.
 - [ ] Bước 5: giao hữu (khách chỉ cần tên/tên Zalo; chỉ người check-in trả; suất SV/GK = ½; tiền lẻ dư vào Quỹ CLB; có thể chia ngoài app).
 
 ## 4. Việc còn mở
 | # | Việc | Ai làm |
 |---|---|---|
-| 0 | Dán code **v19** vào Apps Script → Deploy → New version (bắt buộc: QUỸ GIẢI + nút đăng ký giải). Gộp PR https://github.com/thinhdaohop/OCFC/pull/1 để app nhận giao diện mới | Thịnh |
+| 0 | ~~Dán code v19/v20 + gộp PR~~ – xong 03/12 (Apps Script Phiên bản 14, PR #1–#3 đã gộp) | Claude |
 | 1 | (v16 cũ) Dán code vào Apps Script → Deploy → New version, in lại PDF danh sách thi đấu (nút In danh sách giải trong app hoặc `xemThuPdfDangKy`) – phải ra **23 người**, không còn Chiến. PDF cũ trên Drive Claude không xoá được, anh tự xoá | Thịnh |
 | 2 | Xác nhận tên đúng: "Đỗ Việt Minh Khôi" (theo form) hay "Nguyễn Minh Khôi" | Thịnh |
 | 3 | Minh Khôi đăng nhập app, đặt PIN, up ảnh rõ mặt, đóng 500k phí giải | Minh Khôi |

@@ -5,7 +5,8 @@
  *   + phí giải Cúp Tứ Hùng YMY Mùa Ấm 2026 (TV 1.000.000đ, GK/SV 500.000đ) – tab PHÍ GIẢI.
  *   Tiền vào: trừ phí giải còn thiếu trước (CHỈ người có "x" ở cột Đăng ký), phần còn lại vào quỹ (đủ quý thì tick, lẻ giữ ở "Quỹ đóng dần").
  *   v17: tiền giải ghi riêng ở tab QUỸ GIẢI (sổ thu/chi riêng), không cộng vào THU CHI / tab 2026. Số dư tài khoản = Quỹ CLB + Quỹ giải.
- *   v19: trạng thái "Giải" ở tab 2026 = chỉ đá giải: miễn quỹ CLB, không bắt vote/check-in nội bộ, vẫn đăng ký giải & đóng phí giải. Admin đổi trong form thành viên.
+ *   v20: trạng thái "Guest" ở tab 2026 (thay "Giải" của v19) = tham gia ngắn hạn: thử việc, khách mời, chỉ đá giải (1 hoặc vài trận).
+ *        Miễn quỹ CLB, không bắt vote/check-in nội bộ, vẫn đăng ký giải & đóng phí giải nếu đá giải. Admin đổi trong form thành viên.
  *   v18: nút "Đăng ký đá giải" trong app → cột Đăng ký tab PHÍ GIẢI = "chờ" → admin duyệt ("x", phát sinh phí giải) / không duyệt / rút. Báo nhóm Zalo.
  *   v17: khoản chi nhận diện theo SỔ trước (giải: le phi / tham du giai / hoan phi giai → QUỸ GIẢI), bỏ từ khoá "cup" ở Quà tặng; thêm bib, cờ lưu niệm, băng đeo tay vào Dụng cụ.
  *   ND chỉ ghi quỹ (không nhắc giải) và chẵn quý → vào quỹ luôn. ND ghi giai/tuhung/cup → phí giải.
@@ -3203,7 +3204,7 @@ function appVi_(ten, ctx) {
   var thangDong = x.cu.concat(x.nay ? [x.quyNay || ctx.m] : []), ascii = appAscii_(ten);
   var hc = appHanChe_(ctx, null, [])[ten] || null;
   return {
-    m: ctx.m, day: ctx.day, thang: p.paid, rate: x.rate, chiGiai: /^giai$/i.test(normalize(p.status).trim()), noCu: x.cu, nay: x.nay, phat: x.phat, tamUng: x.tamUng, hanChe: hc,
+    m: ctx.m, day: ctx.day, thang: p.paid, rate: x.rate, guest: /^guest$/i.test(String(p.status).trim()), noCu: x.cu, nay: x.nay, phat: x.phat, tamUng: x.tamUng, hanChe: hc,
     quy: thangDong.length ? { tien: Math.max(0, thangDong.length * x.rate - (x.dongDan || 0)), thang: thangDong, quy: thangDong.map(tenQuy_), nd: ascii + " QUY T" + thangDong.join(" T") } : null,
     dongDan: x.dongDan || 0,
     giai: x.giai, phiGiai: x.phiGiai, tenGiai: GIAI.ten, giaiQr: x.giai ? { tien: x.giai, nd: ascii + " PHI GIAI" } : null,
@@ -3598,7 +3599,7 @@ var APP_API = {
       if (req.goThietBi) o["Thiết bị"] = "";
       appSua_("HS", h._row, o);
       if (req.trangThai) {
-        if (["Active", "Inactive", "Left", "Giải"].indexOf(req.trangThai) === -1) throw appLoi_("Trạng thái không hợp lệ");
+        if (["Active", "Inactive", "Left", "Guest"].indexOf(req.trangThai) === -1) throw appLoi_("Trạng thái không hợp lệ");
         var info = docDanhSach(appSs_()).info[ten2];
         if (info) { appSs_().getSheetByName(ROSTER_SHEET).getRange(info.row, COL_STATUS).setValue(req.trangThai); appCapNhatSiSo_(); }
       }
@@ -3667,7 +3668,7 @@ function appCapNhatSiSo_() {
     var s = info[n].status.toLowerCase(); dem.all++;
     if (s === "left") dem.l++; else if (s === "inactive") dem.i++;
     else if (s === "active" || s === "a") { dem.a++; if (!info[n].paid[thangQuy - 1]) dem.chua++; }
-    // "Giải" = chỉ đá giải: miễn quỹ CLB, không tính vào Đang sinh hoạt / Chưa góp quỹ (v19)
+    // "Guest" = tham gia ngắn hạn (thử việc, khách mời, chỉ đá giải): miễn quỹ CLB, không tính vào Đang sinh hoạt / Chưa góp quỹ (v20)
   });
   var v = tc.getRange(1, 1, 20, 20).getValues();
   [["Sĩ số", dem.all], ["Đã rời đội", dem.l], ["Tạm nghỉ", dem.i], ["Đang sinh hoạt", dem.a], ["Chưa góp quỹ", dem.chua]].forEach(function (x) {
