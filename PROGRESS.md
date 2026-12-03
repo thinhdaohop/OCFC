@@ -30,7 +30,7 @@ _Cập nhật: 03/12/2026_
 - [x] PDF v16 chuyển sang `Slides.batchUpdate`, sửa lỗi quá 6 phút làm mất người (file cũ chỉ có 21/23).
 - [x] Poster cho 23 cầu thủ (03/12: làm lại 4 poster Văn Trường, Xuân Vũ, Nam, Thoại bằng ảnh mới), kèm ảnh tổng hợp (`/home/user/OCFC-poster-23-cau-thu.zip`, `/home/user/OCFC-poster-tong-hop.jpg`).
 - [x] Đối soát sổ với sao kê: thu 19.750.000 · chi 7.040.000 · **dư 12.710.000**.
-- [x] Thêm thành viên mới **Đỗ Việt Minh Khôi** (SV, số áo 26, đăng ký đá giải, phí giải 500k chưa đóng). Danh sách giải hiện có **24 người**.
+- [x] Thêm thành viên mới **Đỗ Việt Minh Khôi** (SV, số áo 15 — đổi với Phạm Văn Tùng, Tùng nhận 26 — đăng ký đá giải, phí giải 500k chưa đóng). Danh sách giải hiện có **24 người**.
 
 ## 4. Việc còn mở
 | # | Việc | Ai làm |
