@@ -53,13 +53,13 @@ Nội dung CK quyết định tiền vào sổ nào:
 - **Quyết toán giải:** dư thì hoàn lại từng người (CK về STK đã lưu ở tab STK ĐỐI CHIẾU); thiếu thì tạo phiếu thu thêm. Không giữ lại.
 - **Đồ dùng chung → Quỹ CLB:** cờ lưu niệm, băng đeo tay (cọc 300k) và mọi thứ dùng cho cả nội bộ, giải và giao hữu.
 - **Áo đấu = sổ riêng:** 32 bộ × 220k = 7.040.000 (xem số áo ở mục "Chốt thêm" bên dưới).
-- **Quỹ CLB đóng linh hoạt theo tháng hoặc theo quý:** TV 500k/tháng hoặc 1,5tr/quý; SV/GK 500k/quý, đóng theo tháng thì đề xuất **200k/tháng**.
+- **Quỹ CLB:** giữ đóng theo quý (TV 1,5tr · SV/GK 500k). Phương án đóng tháng đã huỷ 03/12.
 - **Giao hữu:** tiền mỗi suất = tổng chi ÷ tổng số suất. Đi làm = 1 suất, SV = ½ suất. Khách không cần PIN, không cần SĐT, chỉ nhập tên hoặc tên Zalo.
 
 ## Chốt thêm (03/12, lần 2)
 - **Áo đấu:** 32 bộ × 220k, quỹ đã trả trước 7.040.000. **23 người đá giải = 23 áo** (không tính Chiến) → 5.060.000 trừ vào phí giải. **9 áo dự phòng** = 1.980.000 → Quỹ CLB.
 - **Đối tượng được giảm:** GK = SV ở giải và giao hữu, giảm 50% (mức giảm tuỳ từng chương trình). Chỉ quỹ CLB có mức riêng.
-- **Quỹ CLB:** SV đóng tháng 200k.
+- **Quỹ CLB:** ~~đóng theo tháng~~ – huỷ 03/12, giữ đóng theo quý.
 - **Giao hữu:** chỉ người **check-in** mới trả tiền, vote mà không đến thì không trả. Có thể chia tiền ngoài app. Nếu chia trên app thì tiền lẻ dư (bao nhiêu cũng vậy) vào Quỹ CLB.
 - **Sổ tạm âm:** ghi "Quỹ CLB ứng trước".
 

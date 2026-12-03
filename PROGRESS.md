@@ -38,7 +38,7 @@ _Cập nhật: 03/12/2026 (chiều)_
 - [x] 03/12: Đối soát sao kê BIDV 02/11–03/12: thu 19.750.000 · chi 16.690.000 · **dư 3.060.000** (bổ sung khoản áo bib 350k ngày 02/12 vào sổ: T12-THU CHI "Mua sắm dụng cụ" = 7.690.000, tab 2026 AB66). Ảnh báo cáo tách 2 quỹ (`tools/bao-cao/gen.py` + `shot.js`), file Drive BÁO CÁO `OCFC_BaoCaoThuChi_20261203_v2.png`: Quỹ CLB 5.620.000 + Quỹ giải −2.560.000 (23 áo × 220k tính vào giải, 9 áo dự phòng tính Quỹ CLB). Lưu ý: trên sheet 9tr lệ phí giải vẫn nằm ở dòng "Quà tặng" (bot nhầm vì từ khoá "cup"), sẽ sửa khi tách quỹ giải.
 - [ ] Đề xuất tách 3 nhánh Nội bộ / Giải / Giao hữu: `docs/DE-XUAT-3-NHANH.md` (đã duyệt, đang làm).
 - [x] **Bước 1–2 (v17, 03/12):** tab QUỸ GIẢI (17 khoản thu phí giải 11.500.000, chi lệ phí 9.000.000 + áo 23 × 220k 5.060.000 → dư −2.560.000). T12-THU CHI chỉ còn Quỹ CLB (thu 13.310.000 gồm "Nhận từ quỹ giải (áo đấu)" 5.060.000, chi 7.690.000, dư 5.620.000). Bot: phí giải và chi giải ghi vào QUỸ GIẢI; lệ phí giải không còn nhầm thành Quà tặng; đối soát = CLB + giải; tin Zalo/app hiện Quỹ CLB · Quỹ giải. Người chưa đăng ký giải: phí giải 0 (tiền vào quỹ hết). STK BTC giải sửa thành "Lệ phí tham dự giải".
-- [ ] Bước 3: quỹ CLB đóng theo tháng (TV 500k/tháng, SV/GK 200k/tháng) song song đóng quý.
+- [~] Bước 3 (đóng quỹ theo tháng): **huỷ 03/12** – giữ đóng theo quý như cũ.
 - [ ] Bước 4: nút "Đăng ký đá giải" + duyệt trong app; PDF/poster đọc từ danh sách đăng ký.
 - [ ] Bước 5: giao hữu (khách chỉ cần tên/tên Zalo; chỉ người check-in trả; suất SV/GK = ½; tiền lẻ dư vào Quỹ CLB; có thể chia ngoài app).
 
