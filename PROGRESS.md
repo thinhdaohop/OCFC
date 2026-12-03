@@ -17,7 +17,9 @@ _Cập nhật: 03/12/2026 (chiều)_
 - **Phí giải Cúp Tứ Hùng YMY Mùa Ấm 2026:** TV 1tr · GK/SV 500k, **đã gồm áo đấu 220k**. Chỉ người có "x" ở cột Đăng ký (PHÍ GIẢI) mới phải đóng.
 - **Quỹ giải tách riêng (v17):** tab **QUỸ GIẢI** là sổ thu/chi riêng của giải. Số dư tài khoản = Quỹ CLB (T12-THU CHI) + Quỹ giải (QUỸ GIẢI!C4). Quyết toán giải: dư thì hoàn, thiếu thì thu thêm, chia theo tỷ lệ phí (TV 2 phần, GK/SV 1 phần) – cột J, K tab PHÍ GIẢI (tạm tính). Sổ âm = Quỹ CLB ứng trước.
 - **Áo đấu:** 32 bộ × 220k = 7.040.000 (Quỹ CLB trả trước). 23 áo của cầu thủ giải → Quỹ giải hoàn lại Quỹ CLB 5.060.000 (bút toán nội bộ). 9 áo dự phòng + cờ, băng đeo tay, áo bib → Quỹ CLB.
-- **Trạng thái tab 2026:** Active = sinh hoạt nội bộ (đóng quỹ, vote/check-in) · **Guest = tham gia ngắn hạn, 1 hoặc vài trận: thử việc, khách mời, chỉ đá giải (miễn hẳn quỹ CLB, không bắt vote/check-in)** · Inactive · Left. Chỉ admin đổi (form thành viên), khi thành viên yêu cầu. Đá giải hay không là thuộc tính riêng (cột Đăng ký ở PHÍ GIẢI).
+- **TYPE (tab 2026 cột C, v21):** Player · Stu · **Guest**. Guest = đối tượng tham gia ngắn hạn (thử việc, khách mời, chỉ đá giải): không trạng thái, không đóng quỹ, không điểm danh/vote/check-in; đăng ký giải/giao hữu thì tính phí tại đó. Mức quỹ/phí giải GK lấy từ **Vị trí đá = GK** (HỒ SƠ), không còn GK trong TYPE.
+- **Trạng thái tab 2026:** Active / Inactive / Left (chỉ cho Player, Stu). Chỉ admin đổi (form thành viên). Đá giải hay không là thuộc tính riêng (cột Đăng ký ở PHÍ GIẢI).
+- **Vị trí đá (HỒ SƠ):** GK / DF / MF / FW. Cột "Loại" HỒ SƠ đã bỏ (gộp vào TYPE).
 - **GK = SV** ở giải và giao hữu (cùng được giảm). Chỉ quỹ CLB có mức riêng.
 - **Tiền về:** trừ phí giải trước (chỉ người đã đăng ký giải). Nội dung chỉ ghi "quỹ" và đúng bội số phí quý thì vào thẳng quỹ. Phần dư ghi "quỹ đóng dần".
 - **Phạt:** thi đấu/thẻ = 0đ; vi phạm nội quy = 50k/lần.
@@ -43,6 +45,7 @@ _Cập nhật: 03/12/2026 (chiều)_
 - [x] **Bước 4 (v18, app v=16, 03/12):** nút "✍️ Đăng ký đá giải" ở Quỹ › Ví của tôi → cột Đăng ký (PHÍ GIẢI) = "chờ", báo nhóm Zalo. Admin duyệt ở Ban Cán sự › Thành viên › "🏆 Đăng ký …": Duyệt ("x", phí giải theo vị trí, báo Zalo kèm hướng dẫn nộp) / Không / Rút (phí về 0, tiền đã đóng xử lý khi quyết toán). Thành viên tự huỷ được khi còn chờ; đã duyệt thì phải nhờ admin rút. Khoá đăng ký: `GIAI.moDangKy = false`. PDF danh sách thi đấu chỉ lấy người "x".
 - [x] **v19 (app v=17):** trạng thái "Giải" (chỉ đá giải, miễn quỹ): thêm vào dropdown tab 2026, ô đếm R6, form admin; Ví hiện "Quỹ CLB: Miễn"; sĩ số tự tính lại "Chưa góp quỹ". Chưa có ai ở trạng thái này – anh Thịnh báo khi có người yêu cầu.
 - [x] **v20 (app v=18, 03/12):** đổi trạng thái "Giải" → **Guest** (gộp thử việc, khách mời, chỉ đá giải). Sửa Code.gs, app.js, dropdown + ô đếm R6 tab 2026 ("Guest (miễn quỹ)"). Đã deploy Phiên bản 14.
+- [x] **v21 (app v=19, 03/12):** Guest chuyển từ trạng thái thành TYPE (Player / Stu / Guest); GK theo Vị trí đá; Vị trí đá GK/DF/MF/FW; bỏ cột Loại HỒ SƠ; bot không cho tiền của Guest vào quỹ (báo thủ quỹ). Tab 2026 R2 = sĩ số thành viên (không tính Guest), R6 = số Guest.
 - [ ] Bước 5: giao hữu (khách chỉ cần tên/tên Zalo; chỉ người check-in trả; suất SV/GK = ½; tiền lẻ dư vào Quỹ CLB; có thể chia ngoài app).
 
 ## 4. Việc còn mở
