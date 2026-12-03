@@ -52,23 +52,52 @@ Nội dung CK quyết định tiền vào sổ nào:
 ## Đã chốt (03/12)
 - **Quyết toán giải:** dư thì hoàn lại từng người (CK về STK đã lưu ở tab STK ĐỐI CHIẾU); thiếu thì tạo phiếu thu thêm. Không giữ lại.
 - **Đồ dùng chung → Quỹ CLB:** cờ lưu niệm, băng đeo tay (cọc 300k) và mọi thứ dùng cho cả nội bộ, giải và giao hữu.
-- **Áo đấu = sổ riêng:** 32 bộ × 220k = 7.040.000.
-  - 22 bộ của cầu thủ đá giải: mỗi người tự trả 220k, **trừ vào phí giải đã đóng** (TV 1tr = 220k áo + 780k giải; SV/GK 500k = 220k áo + 280k giải).
-  - 10 bộ dự phòng = 2.200.000 → Quỹ CLB.
+- **Áo đấu = sổ riêng:** 32 bộ × 220k = 7.040.000 (xem số áo ở mục "Chốt thêm" bên dưới).
 - **Quỹ CLB đóng linh hoạt theo tháng hoặc theo quý:** TV 500k/tháng hoặc 1,5tr/quý; SV/GK 500k/quý, đóng theo tháng thì đề xuất **200k/tháng**.
 - **Giao hữu:** tiền mỗi suất = tổng chi ÷ tổng số suất. Đi làm = 1 suất, SV = ½ suất. Khách không cần PIN, không cần SĐT, chỉ nhập tên hoặc tên Zalo.
 
-## Số liệu theo quy định mới (03/12, tạm tính)
+## Chốt thêm (03/12, lần 2)
+- **Áo đấu:** 32 bộ × 220k, quỹ đã trả trước 7.040.000. **23 người đá giải = 23 áo** (không tính Chiến) → 5.060.000 trừ vào phí giải. **9 áo dự phòng** = 1.980.000 → Quỹ CLB.
+- **Đối tượng được giảm:** GK = SV ở giải và giao hữu, giảm 50% (mức giảm tuỳ từng chương trình). Chỉ quỹ CLB có mức riêng.
+- **Quỹ CLB:** SV đóng tháng 200k.
+- **Giao hữu:** chỉ người **check-in** mới trả tiền, vote mà không đến thì không trả. Có thể chia tiền ngoài app. Nếu chia trên app thì tiền lẻ dư (bao nhiêu cũng vậy) vào Quỹ CLB.
+- **Sổ tạm âm:** ghi "Quỹ CLB ứng trước".
+
+## Đối soát sao kê BIDV 02/11–03/12
+- Sao kê: thu 19.750.000 · chi 16.390.000 · **dư 3.360.000**.
+- Sổ: thu 19.750.000 · chi 16.340.000 · dư 3.410.000 → **lệch 50.000**.
+  - Sao kê có **350.000 "OCF tt tien ao bib" (02/12)**, sổ không có.
+  - Sổ có **300.000 "dat coc lam co luu niem va bang deo tay"**, sao kê không có.
+- Bot ghi 9tr lệ phí giải vào "Quà tặng, vinh danh" vì từ khoá **"cup"** (trong "Cup tu hung") trùng với nhóm quà tặng; chưa có nhóm "Lệ phí giải".
+
+## Số liệu theo quy định mới (theo sao kê, giả sử bib 350k là thật và chưa có cọc cờ)
 | Sổ | Thu | Chi | Dư |
 |---|---|---|---|
-| Quỹ CLB | 8.250.000 | 2.500.000 (10 áo dự phòng 2,2tr + cọc cờ/băng 300k) | **5.750.000** |
-| Giải Tứ Hùng | 11.500.000 | 13.840.000 (lệ phí 9tr + 22 áo 4,84tr) | **−2.340.000** (Quỹ CLB đang ứng trước, còn 6tr phí giải chưa thu) |
-| Tài khoản | 19.750.000 | 16.340.000 | 3.410.000 ✓ |
+| Quỹ CLB | 8.250.000 | 2.330.000 (9 áo dự phòng 1.980.000 + áo bib 350.000) | **5.920.000** |
+| Giải Tứ Hùng | 11.500.000 | 14.060.000 (lệ phí 9.000.000 + 23 áo 5.060.000) | **−2.560.000** (Quỹ CLB ứng trước) |
+| Tài khoản | 19.750.000 | 16.390.000 | 3.360.000 ✓ |
+
+Dự kiến quyết toán giải nếu không phát sinh thêm: phí 17.500.000 − áo 5.060.000 − lệ phí 9.000.000 = **dư 3.440.000**, hoàn lại từng người.
+
+## Cấu trúc khoản chi mới (để bot nhận diện)
+Bot xác định **sổ** trước, rồi mới đến **khoản mục**. Thủ quỹ ghi nội dung CK theo mẫu `OCF <từ khoá> <ngày>`.
+
+| Sổ | Khoản mục | Từ khoá bot nhận |
+|---|---|---|
+| Quỹ CLB | Sân – tài – nước (trận nội bộ) | san, trong tai, nuoc |
+| Quỹ CLB | Media | media, quay, chup |
+| Quỹ CLB | Mua sắm dụng cụ (áo đấu, bib, bóng, cờ, băng đeo tay, găng) | ao, bib, bong, co, bang deo, dung cu, gang |
+| Quỹ CLB | Thăm hỏi thành viên | tham hoi, hieu, cuoi, mung |
+| Quỹ CLB | Liên hoan, sự kiện | lien hoan, su kien, tat nien |
+| Quỹ CLB | Quà tặng, vinh danh | qua tang, vinh danh, huy chuong, **mua cup** (bỏ "cup" đứng một mình) |
+| Quỹ CLB | Chi khác | còn lại |
+| Giải | Lệ phí tham dự giải | le phi, phi tham du, dang ky giai, tham du giai |
+| Giải | Chi khác của giải (nước, đi lại, liên hoan giải) | GIAI + từ khoá khác |
+| Giải | Hoàn tiền quyết toán | hoan giai, hoan phi giai |
+| Giao hữu | Sân – tài – nước trận giao hữu | giao huu, GH |
+
+Bút toán nội bộ (không qua ngân hàng): "Áo đấu cầu thủ giải: 23 × 220k" ghi chi ở sổ Giải, ghi giảm chi "Mua sắm dụng cụ" ở Quỹ CLB.
 
 ## Còn hỏi lại
-1. Đăng ký giải có 23 người nhưng chỉ có 22 áo. Ai chưa có áo (Minh Khôi?) và người đó đóng phí giải bao nhiêu?
-2. Chiến có lấy áo không? Nếu có thì Chiến trả 220k tiền áo riêng.
-3. Khoản 7.340.000 = áo 7.040.000 + cọc cờ/băng 300.000, đúng không?
-4. SV đóng theo tháng 200k (3 tháng = 600k, đắt hơn đóng quý 500k để khuyến khích đóng quý) hay chia đều 167k?
-5. Giao hữu: GK đóng 1 suất hay ½ suất? Người vote đi mà không đến có phải trả không? Tiền mỗi suất làm tròn lên 5.000, phần dư nhỏ vào Quỹ CLB?
-6. Nếu một sổ âm tạm thời (như giải −2,34tr) thì báo cáo ghi "Quỹ CLB ứng trước" rồi tự trả lại khi thu đủ, được không?
+1. **Lệch 50k:** khoản 300k cọc cờ/băng đeo tay trả bằng nguồn nào (tiền mặt, tài khoản khác)? Áo bib 350k (02/12) có đúng là chi từ quỹ không?
+2. Quyết toán giải: tiền dư chia lại theo tỷ lệ phí đã đóng (TV 2 phần, GK/SV 1 phần) đúng không?
