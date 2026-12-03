@@ -3,7 +3,9 @@
  * Bản nhân bản độc lập cho Ocean City FC, dựng từ bot quỹ + App CLB v32.
  * v2 (01/12/2026): quỹ đóng theo QUÝ (TV 1.500.000đ, GK/SV 500.000đ; quý T12–T2, T3–T5, T6–T8, T9–T11)
  *   + phí giải Cúp Tứ Hùng YMY Mùa Ấm 2026 (TV 1.000.000đ, GK/SV 500.000đ) – tab PHÍ GIẢI.
- *   Tiền vào: trừ phí giải còn thiếu trước, phần còn lại vào quỹ (đủ quý thì tick, lẻ giữ ở "Quỹ đóng dần").
+ *   Tiền vào: trừ phí giải còn thiếu trước (CHỈ người có "x" ở cột Đăng ký), phần còn lại vào quỹ (đủ quý thì tick, lẻ giữ ở "Quỹ đóng dần").
+ *   v17: tiền giải ghi riêng ở tab QUỸ GIẢI (sổ thu/chi riêng), không cộng vào THU CHI / tab 2026. Số dư tài khoản = Quỹ CLB + Quỹ giải.
+ *   v17: khoản chi nhận diện theo SỔ trước (giải: le phi / tham du giai / hoan phi giai → QUỸ GIẢI), bỏ từ khoá "cup" ở Quà tặng; thêm bib, cờ lưu niệm, băng đeo tay vào Dụng cụ.
  *   ND chỉ ghi quỹ (không nhắc giải) và chẵn quý → vào quỹ luôn. ND ghi giai/tuhung/cup → phí giải.
  * Khác biệt: lỗi thi đấu / thẻ = 0đ (chỉ ghi nhận), mọi lỗi nội quy đồng giá 50.000đ/lỗi;
  * STK, ngân hàng, chủ TK, tọa độ sân, đơn giá sân/trọng tài/media đọc từ Script Properties.
@@ -568,7 +570,7 @@ function lapKeHoach(tx, ctx) {
 
   // OCFC: (1) phí giải trừ trước – trừ khi ND chỉ ghi quỹ (không nhắc giải) và số tiền chẵn quý
   //       (2) phần còn lại + quỹ đóng dần → đủ quý nào tick quý đó, lẻ thì giữ lại (đóng dần)
-  var G = p.giai || { phi: phiGiai_(p.pos), da: 0, du: 0 };
+  var G = p.giai || { phi: 0, da: 0, du: 0 };
   var giaiCon = Math.max(0, G.phi - G.da), tien = tx.amount;
   var chiQuy = nhacQuy && !nhacGiai && (tien + G.du) % rate === 0;
   var g = chiQuy ? 0 : Math.min(tien, giaiCon);
@@ -579,7 +581,7 @@ function lapKeHoach(tx, ctx) {
     var ky = []; tx.period.forEach(function (k0) { var q = dauQuy_(k0); if (ky.indexOf(q) === -1) ky.push(q); });
     tx = Object.assign({}, tx, { period: ky.length === n ? ky : [] });
   }
-  A.giai = { name: name, tien: g, phi: G.phi, da: G.da + g, duCu: G.du, row: G.row, rate: rate };
+  A.giai = { name: name, tien: g, phi: G.phi, da: G.da + g, duCu: G.du, row: G.row, rate: rate, nd: noiDungGon(tx) };
   if (g) out.lines.push("Phí giải " + tenNgan(name) + ": " + k(g) + (G.da + g >= G.phi ? " (đủ)" : " (còn " + k(G.phi - G.da - g) + ")"));
   if (n > 0) {
     var ch = chonThang(n, p, tx.period, ctx.curMonth);
@@ -603,11 +605,12 @@ function tickQuy_(A, name, s) {
 function docPhiGiai_(ss) {
   var sh = ss.getSheetByName(GIAI.tab), out = {}; if (!sh) return out;
   var v = sh.getDataRange().getValues(), h = v[0].map(function (x) { return normalize(x).trim(); });
-  var cT = h.indexOf("ho va ten"), cP = h.indexOf("phi giai"), cD = h.indexOf("da dong giai"), cQ = h.indexOf("quy dong dan");
+  var cT = h.indexOf("ho va ten"), cP = h.indexOf("phi giai"), cD = h.indexOf("da dong giai"), cQ = h.indexOf("quy dong dan"), cK = h.indexOf("dang ky");
   if (cT < 0) return out;
   for (var r = 1; r < v.length; r++) {
     var n = String(v[r][cT]).trim(); if (!n) continue;
-    out[n] = { row: r + 1, phi: cP < 0 || v[r][cP] === "" ? null : soTien_(v[r][cP]), da: cD < 0 ? 0 : soTien_(v[r][cD]), du: cQ < 0 ? 0 : soTien_(v[r][cQ]), cP: cP + 1, cD: cD + 1, cQ: cQ + 1 };
+    var dk = cK < 0 || /^(x|co|có|yes|1)$/i.test(String(v[r][cK]).trim());   // v17: không đăng ký giải → phí giải 0, tiền vào quỹ hết
+    out[n] = { row: r + 1, dk: dk, phi: !dk ? 0 : (cP < 0 || v[r][cP] === "" ? null : soTien_(v[r][cP])), da: cD < 0 ? 0 : soTien_(v[r][cD]), du: cQ < 0 ? 0 : soTien_(v[r][cQ]), cP: cP + 1, cD: cD + 1, cQ: cQ + 1 };
   }
   return out;
 }
@@ -749,7 +752,7 @@ function docNguCanh(ss, roster, hits, curMonth) {
       }
     }
     var gx = giai[m.name];
-    p.giai = { phi: gx && gx.phi != null ? gx.phi : phiGiai_(base.pos), da: gx ? gx.da : 0, du: gx ? gx.du : 0, row: gx ? gx.row : 0 };
+    p.giai = { phi: gx ? (gx.phi != null ? gx.phi : phiGiai_(base.pos)) : 0, da: gx ? gx.da : 0, du: gx ? gx.du : 0, row: gx ? gx.row : 0 };
     ctx.people[m.name] = p;
   });
   return ctx;
@@ -866,14 +869,10 @@ function thucHien(ss, plan, ctx) {
 
 
 
-/** Ghi phí giải (dòng "Thu phí giải Tứ Hùng") và quỹ đóng dần (dòng "Thu quỹ đóng dần") + cập nhật tab PHÍ GIẢI. */
+/** Phí giải → sổ riêng tab QUỸ GIẢI (v17, không vào THU CHI/2026). Quỹ đóng dần → dòng "Thu quỹ đóng dần" (Quỹ CLB). Cập nhật tab PHÍ GIẢI. */
 function ghiGiai_(ss, roster, tc, tcV, G, plan, month) {
   var ten = tenNgan(G.name), doiDu = G.du - G.duCu;    // + giữ thêm, − đã chuyển thành quý
-  if (G.tien) {
-    if (!tc) { plan.ok = false; plan.lines.push("Không thấy tab THU CHI tháng – thủ quỹ ghi tay phí giải"); }
-    else { congO(tc, tcV, "Thu phí giải Tứ Hùng", G.tien, plan, 3); themDienGiai(tc, tcV, "Thu phí giải Tứ Hùng", ten + " " + k(G.tien)); }
-    cong2026_(roster, "THU KHÁC", month, G.tien, plan);
-  }
+  if (G.tien) ghiSoGiai_(ss, { loai: "Thu", muc: "Phí giải", nguoi: G.name, tien: G.tien, nd: G.nd || "", nguon: "Bot" });
   if (doiDu) {
     if (!tc) { plan.ok = false; plan.lines.push("Không thấy tab THU CHI tháng – thủ quỹ ghi tay quỹ đóng dần"); }
     else { congO(tc, tcV, "Thu quỹ đóng dần", doiDu, plan, 3); if (doiDu > 0) themDienGiai(tc, tcV, "Thu quỹ đóng dần", ten + " " + k(doiDu)); }
@@ -885,6 +884,34 @@ function ghiGiai_(ss, roster, tc, tcV, G, plan, month) {
   if (!gx) { sh.appendRow([G.name, G.phi, G.da, Math.max(0, G.phi - G.da), G.du, ""]); return; }
   if (gx.cD > 0) sh.getRange(gx.row, gx.cD).setValue(G.da);
   if (gx.cQ > 0) sh.getRange(gx.row, gx.cQ).setValue(G.du);
+}
+
+// ====================== QUỸ GIẢI (sổ riêng, v17) ======================
+/**
+ * Tab "QUỸ GIẢI": dòng 1 tiêu đề · dòng 3–4 TỔNG THU | TỔNG CHI | SỐ DƯ (công thức) · dòng 6 tiêu đề bảng · từ dòng 7 là bút toán:
+ * Ngày | Loại (Thu/Chi) | Khoản mục | Người | Số tiền | Nội dung | Nguồn (Bot / Ghi tay / Nội bộ)
+ * Nội bộ = chuyển giữa 2 quỹ, không qua ngân hàng (vd áo đấu 23 × 220k quỹ CLB đã trả trước).
+ */
+var SO_GIAI = { tab: "QUỸ GIẢI", dongDau: 7 };
+function tabSoGiai_(ss) {
+  var sh = ss.getSheetByName(SO_GIAI.tab);
+  if (sh) return sh;
+  sh = ss.insertSheet(SO_GIAI.tab);
+  sh.getRange(1, 1).setValue("QUỸ GIẢI – " + GIAI.ten.toUpperCase());
+  sh.getRange(3, 1, 1, 3).setValues([["TỔNG THU", "TỔNG CHI", "SỐ DƯ"]]);
+  sh.getRange(4, 1, 1, 3).setFormulas([['=SUMIF(B7:B,"Thu",E7:E)', '=SUMIF(B7:B,"Chi",E7:E)', "=A4-B4"]]);
+  sh.getRange(6, 1, 1, 7).setValues([["Ngày", "Loại", "Khoản mục", "Người", "Số tiền", "Nội dung", "Nguồn"]]);
+  sh.setFrozenRows(6);
+  return sh;
+}
+function ghiSoGiai_(ss, o) {
+  var sh = tabSoGiai_(ss);
+  sh.appendRow([o.ngay || Utilities.formatDate(new Date(), TZ, "dd/MM/yyyy"), o.loai, o.muc, o.nguoi || "", o.tien, o.nd || "", o.nguon || "Bot"]);
+}
+/** Số dư quỹ giải (ô C4 tab QUỸ GIẢI). Không có tab → 0. */
+function soDuGiai_(ss) {
+  var sh = (ss || SpreadsheetApp.getActiveSpreadsheet()).getSheetByName(SO_GIAI.tab);
+  return sh ? (Number(sh.getRange(4, 3).getValue()) || 0) : 0;
 }
 
 /** Cộng tiền vào dòng tổng hợp cuối tab 2026 (NHẬN TÀI TRỢ, THU KHÁC…), cột tháng. Ô công thức → báo thủ quỹ. */
@@ -976,14 +1003,18 @@ function themDienGiai(sh, vals, label, text) {
  * Thứ tự kiểm tra quan trọng: trọng tài trước sân.
  */
 var CHI_RULES = [
+  // v17: chi của GIẢI → sổ QUỸ GIẢI (kiểm tra trước để "Cup tu hung" không rơi vào Quà tặng)
+  { label: "Hoàn tiền quyết toán giải", so: "GIAI", keys: ["hoan giai", "hoan phi giai", "quyet toan giai", "tra lai phi giai"] },
+  { label: "Lệ phí tham dự giải", so: "GIAI", keys: ["le phi", "phi tham du", "tham du giai", "dang ky giai", "phi giai", "lephi"] },
+  { label: "Chi khác của giải", so: "GIAI", keys: ["chi giai", "giai dau", "cho giai", "tu hung", "tuhung", "ymy"] },
   { label: "Thuê trọng tài", keys: ["trong tai", "trongtai", "tien tai"], col2026: "Y", unit: propSo_("GIA_TRONG_TAI"), match: true },
   { label: "Tiền thuê sân", keys: ["thue san", "tien san", "san bong", "tt san"], col2026: "X", unit: propSo_("GIA_SAN"), match: true },
   { label: "Chi phí media", keys: ["media", "quay phim", "chup anh", "photo", "quay chup"], col2026: "Z", unit: propSo_("GIA_MEDIA"), match: true },
   { label: "Nước uống", keys: ["nuoc", "ocany", "da vien", "tien da"], col2026: "AA", match: true },
-  { label: "Mua sắm dụng cụ", keys: ["dung cu", "bong", "ao dau", "ao", "gang tay", "coc", "luoi"], col2026: "AB" },
+  { label: "Mua sắm dụng cụ", keys: ["dung cu", "bong", "ao dau", "ao thi dau", "ao", "bib", "gang tay", "coc", "luoi", "co luu niem", "lam co", "bang deo", "bang doi truong"], col2026: "AB" },
   { label: "Thăm hỏi thành viên", keys: ["tham hoi", "tham om", "dam hieu", "dam cuoi", "mung"], col2026: "AB" },
   { label: "Liên hoan, sự kiện", keys: ["lien hoan", "su kien", "an uong", "party", "tat nien"], col2026: "AB" },
-  { label: "Quà tặng, vinh danh", keys: ["qua tang", "vinh danh", "cup", "huy chuong"], col2026: "AB" },
+  { label: "Quà tặng, vinh danh", keys: ["qua tang", "vinh danh", "mua cup", "cup vinh danh", "huy chuong", "ky niem chuong"], col2026: "AB" },
   { label: "Chi phí du đấu/giao hữu", keys: ["giao huu", "du dau"], col2026: "AB" },
   { label: "Chi phí khác", keys: ["hoan tien", "hoan ung", "hoan"], col2026: "AB" }
 ];
@@ -1047,7 +1078,7 @@ function lapKeHoachChi(tx) {
       lines.push("Chênh lệch " + vnd(diff) + " → Chi phí khác");
     }
   } else {
-    acts.push({ label: rule.label, amount: tx.amount, units: rule.match ? 1 : undefined, note: note, col2026: rule.col2026, tran: rule.match ? ngayTran(tx) : null });
+    acts.push({ label: rule.label, amount: tx.amount, units: rule.match ? 1 : undefined, note: note, col2026: rule.col2026, tran: rule.match ? ngayTran(tx) : null, so: rule.so });
     lines.push(rule.label + ": " + vnd(tx.amount) + " (" + note + ")");
   }
   return { ok: true, lines: lines, actions: acts };
@@ -1066,6 +1097,10 @@ function thucHienChi(ss, plan, tx, curMonth) {
 
 
   plan.actions.forEach(function (a) {
+    if (a.so === "GIAI") {   // v17: chi của giải → sổ QUỸ GIẢI, không đụng THU CHI / tab 2026
+      ghiSoGiai_(ss, { ngay: Utilities.formatDate(tx.time, TZ, "dd/MM/yyyy"), loai: "Chi", muc: a.label, tien: a.amount, nd: a.note, nguon: "Bot" });
+      return;
+    }
     // 1. Bảng CHI của [T]-THU CHI: KHOẢN MỤC | SL | ĐƠN GIÁ | THÀNH TIỀN | DIỄN GIẢI
     if (!tc) { plan.ok = false; plan.lines.push("Không thấy tab T" + curMonth + "-THU CHI"); }
     else {
@@ -1112,7 +1147,7 @@ function doiSoat(ss, tx, plan, curMonth) {
   if (!tc) return;
   var v = tc.getRange(1, 1, 20, 20).getValues(), pos = timO(v, "Cuối tháng");
   if (!pos) return;
-  var sheetBal = Number(v[pos.r + 1][pos.c]) || 0;
+  var sheetBal = (Number(v[pos.r + 1][pos.c]) || 0) + soDuGiai_(ss);   // v17: Quỹ CLB + Quỹ giải
   plan.balance = { bank: tx.balance, sheet: sheetBal, diff: sheetBal - tx.balance };
 }
 
@@ -1305,7 +1340,11 @@ function noiDungGon(tx) {
   return tx.content.replace(/^.*?\btai\s+[A-Za-z]+\s*\.\s*/i, "").replace(/^SMB-/i, "")
     .replace(/\s*-?\s*(CTLNHIDI|FT\d|0200970\d).*$/i, "").replace(/\s+/g, " ").trim().slice(0, 80);
 }
-function dongQuy_(bal) { return bal != null ? "🏦 Quỹ đang có: " + vnd(bal) : ""; }
+function dongQuy_(bal) {
+  if (bal == null) return "";
+  var clb = null, giai = 0; try { clb = soDuSo_(); giai = soDuGiai_(); } catch (e) {}
+  return "🏦 Tài khoản: " + vnd(bal) + (clb != null && giai ? " (Quỹ CLB " + vnd(clb) + " · Quỹ giải " + vnd(giai) + ")" : "");
+}
 
 
 
@@ -1714,7 +1753,8 @@ function baoCaoNgay() {
   var arr = []; try { arr = JSON.parse(props.getProperty(khoaNgay(new Date())) || "[]"); } catch (x) {}
   if (!arr.length) return;
   arr.sort(function (x, y) { return (x.ms || 0) - (y.ms || 0) || String(x.h).localeCompare(String(y.h)); });
-  guiZaloToi(props.getProperty("ZALO_CHAT_ID"), mauTongHopNgay(arr, new Date(), soDuSo_()));
+  var soClb = soDuSo_();
+  guiZaloToi(props.getProperty("ZALO_CHAT_ID"), mauTongHopNgay(arr, new Date(), soClb == null ? null : soClb + soDuGiai_()));
 }
 
 
@@ -1801,8 +1841,8 @@ function mauTongHopNgay(arr, d, sheetBal) {
   if (chi.length) khoi.push(["💸 Chi " + chi.length + " khoản · −" + k(sum(chi)),
     "• " + chi.map(function (x) { return (TEN_NGAN_CHI[(x.n || "").replace(/:.*$/, "")] || (x.n || "").replace(/:.*$/, "").toLowerCase()) + " " + k(x.a); }).join(" · ")]);
   var last = soDuCuoi_(arr);
-  if (last != null) khoi.push(sheetBal == null || sheetBal === last ? "🏦 Quỹ còn " + vnd(last) + ", khớp từng đồng với ngân hàng ✅"
-    : "🏦 Quỹ còn " + vnd(last) + " (sổ đang lệch " + k(Math.abs(sheetBal - last)) + ", thủ quỹ đang dò 🔍)");
+  if (last != null) khoi.push(sheetBal == null || sheetBal === last ? "🏦 Tài khoản còn " + vnd(last) + " (Quỹ CLB + Quỹ giải), khớp từng đồng với ngân hàng ✅"
+    : "🏦 Tài khoản còn " + vnd(last) + " (sổ đang lệch " + k(Math.abs(sheetBal - last)) + ", thủ quỹ đang dò 🔍)");
   var cho = arr.filter(function (x) { return x.d !== "out" ? loaiCu_(x) === "cho" : !x.ok; }).length;
   if (cho) khoi.push("📝 " + cho + " khoản thủ quỹ đang xác nhận thêm.");
   khoi.push(chon_(CAU_CHOT_NGAY, Utilities.formatDate(d, TZ, "yyyyMMdd")));
@@ -1884,6 +1924,7 @@ function docSoLieuThang_(m) {
     }
   }
   try { d.bidv = JSON.parse(PropertiesService.getScriptProperties().getProperty("SO_DU_BIDV") || "null"); } catch (x) { d.bidv = null; }
+  d.giai = soDuGiai_(ss);   // v17: số dư quỹ giải (sổ riêng)
   return d;
 }
 
@@ -1905,7 +1946,7 @@ function mauBaoCaoThang(m, y, d) {
     ["💼 Đầu tháng: " + vnd(d.ton),
      "💰 Thu: +" + k(d.thu) + (d.thuRows.length ? " (" + nhom(d.thuRows, thuMap) + ")" : ""),
      "💸 Chi: −" + k(d.chi) + (d.chiRows.length ? " (" + nhom(d.chiRows, chiMap) + ")" : ""),
-     "🏦 Cuối tháng: " + vnd(d.du) + (d.bidv ? (d.bidv.b === d.du ? ", khớp ngân hàng ✅" : " (ngân hàng " + vnd(d.bidv.b) + ", thủ quỹ đang đối chiếu 🔍)") : "")],
+     "🏦 Quỹ CLB cuối tháng: " + vnd(d.du) + (d.giai ? " · Quỹ giải: " + vnd(d.giai) : "") + (d.bidv ? (d.bidv.b === d.du + (d.giai || 0) ? ", khớp ngân hàng ✅" : " (ngân hàng " + vnd(d.bidv.b) + ", thủ quỹ đang đối chiếu 🔍)") : "")],
     d.noQuy.length ? "👥 " + (d.daGop !== "" ? d.daGop + "/" + tongSH + " ae đã đóng quỹ. " : "") + "Còn " + d.noQuy.join(", ") + " chưa đóng T" + m + " nha, chốt đơn sớm kẻo bị réo tên 😆"
       : "👥 100% ae đang đá đã đóng quỹ T" + m + ". Đội mình đỉnh thật sự 👏",
     d.noPhat.length ? "🚩 Còn nợ phạt: " + d.noPhat.join(", ") + ". Thanh toán gọn cho nhẹ người nhé 😁" : "😇 Không ai nợ phạt, ngoan quá trời!",
@@ -3000,7 +3041,7 @@ function appCtx_(d) {
     var phaiDong = /^(active|a)$/i.test(p.status) && !appDangNghi_(hs[n], ngay);
     var dq = dauQuy_(m), thangNay = dq <= m ? dq : m;   // quý đang chạy: tick ở tháng đầu quý (T1/T2: tick kèm sổ năm mới)
     var nay = phaiDong && !p.paid[thangNay - 1] && !(first > m);
-    var gx = giai[n], phiG = gx && gx.phi != null ? gx.phi : phiGiai_(p.pos);
+    var gx = giai[n], phiG = gx ? (gx.phi != null ? gx.phi : phiGiai_(p.pos)) : 0;
     no[n] = { cu: cu, nay: nay, quyNay: thangNay, phat: phat[n] || 0, tamUng: pt.tamUng[n] || 0, rate: donGia(p.pos), theDoi: (theDoi[n] || {}).con || 0,
       giai: Math.max(0, phiG - (gx ? gx.da : 0)), phiGiai: phiG, dongDan: gx ? gx.du : 0 };
   });
@@ -4125,7 +4166,7 @@ function appDash_(ctx, me) {
   }
   return {
     m: m, day: ctx.day,
-    soDu: { so: d ? d.du : null, bank: bidv ? bidv.b : null, luc: bidv ? bidv.t : "", khop: !!(d && bidv && d.du === bidv.b) },
+    soDu: { so: d ? d.du + (d.giai || 0) : null, clb: d ? d.du : null, giai: d ? d.giai || 0 : 0, bank: bidv ? bidv.b : null, luc: bidv ? bidv.t : "", khop: !!(d && bidv && d.du + (d.giai || 0) === bidv.b) },
     thang: d ? { ton: d.ton, thu: d.thu, chi: d.chi, du: d.du, thuNhom: appNhomThu_(d.thuRows), chiNhom: appNhomChi_(d.chiRows) } : null,
     lich: lich,
     gop: { phaiDong: phaiDong, daDong: daDong, chua: chua.length, ten: ctx.day >= 21 ? chua : [] },

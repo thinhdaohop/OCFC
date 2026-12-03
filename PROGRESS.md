@@ -1,21 +1,24 @@
 # TIẾN ĐỘ – APP QUỸ OCEAN CITY FC 2026
 
-_Cập nhật: 03/12/2026_
+_Cập nhật: 03/12/2026 (chiều)_
 
 ## 1. Tổng quan hệ thống
 | Thành phần | Thông tin |
 |---|---|
 | App (PWA) | https://thinhdaohop.github.io/OCFC/ · repo riêng https://github.com/thinhdaohop/ocfc (ELP ở repo `elp-app`, không dùng chung) |
 | File quỹ | Google Sheet "QUỸ OCEAN CITY FC 2026" |
-| Apps Script | Code mới nhất **v16**: https://docs.google.com/document/d/1d39lR-v5WsncSad8-TCyxp8y4DfH8CuSwbXIe2eh1SY/edit |
+| Apps Script | Code mới nhất **v17**: https://docs.google.com/document/d/1XEMhkiwbCFkJa6KGIXEpgeUfhaUIRsYzvFzQ2WlwR_M/edit |
 | Bot ngân hàng | MacroDroid (nhân bản từ macro ELP) → POST biến động BIDV về /exec |
 | Zalo bot | Đã thêm vào nhóm, có ZALO_CHAT_ID |
 | Màu / logo | Deep Ocean Blue #0A2E52 · Aqua Teal #1CA39E · Ivory #F8F8F1 · logo có chữ (`logo-full.png`) |
 
 ## 2. Quy định đã cài
 - **Quỹ CLB theo quý:** TV 1,5tr/quý · GK/SV 500k/quý. Quý: T12–T2, T3–T5, T6–T8, T9–T11.
-- **Phí giải Cúp Tứ Hùng YMY Mùa Ấm 2026:** TV 1tr · GK/SV 500k.
-- **Tiền về:** trừ phí giải trước. Nội dung chỉ ghi "quỹ" và đúng bội số phí quý thì vào thẳng quỹ. Phần dư ghi "quỹ đóng dần".
+- **Phí giải Cúp Tứ Hùng YMY Mùa Ấm 2026:** TV 1tr · GK/SV 500k, **đã gồm áo đấu 220k**. Chỉ người có "x" ở cột Đăng ký (PHÍ GIẢI) mới phải đóng.
+- **Quỹ giải tách riêng (v17):** tab **QUỸ GIẢI** là sổ thu/chi riêng của giải. Số dư tài khoản = Quỹ CLB (T12-THU CHI) + Quỹ giải (QUỸ GIẢI!C4). Quyết toán giải: dư thì hoàn, thiếu thì thu thêm, chia theo tỷ lệ phí (TV 2 phần, GK/SV 1 phần) – cột J, K tab PHÍ GIẢI (tạm tính). Sổ âm = Quỹ CLB ứng trước.
+- **Áo đấu:** 32 bộ × 220k = 7.040.000 (Quỹ CLB trả trước). 23 áo của cầu thủ giải → Quỹ giải hoàn lại Quỹ CLB 5.060.000 (bút toán nội bộ). 9 áo dự phòng + cờ, băng đeo tay, áo bib → Quỹ CLB.
+- **GK = SV** ở giải và giao hữu (cùng được giảm). Chỉ quỹ CLB có mức riêng.
+- **Tiền về:** trừ phí giải trước (chỉ người đã đăng ký giải). Nội dung chỉ ghi "quỹ" và đúng bội số phí quý thì vào thẳng quỹ. Phần dư ghi "quỹ đóng dần".
 - **Phạt:** thi đấu/thẻ = 0đ; vi phạm nội quy = 50k/lần.
 - **Lịch:** đá Chủ nhật, check-in 14:00–14:15:59, bóng lăn 14:30. Mở vote thứ Hai 10:00, khoá vote thứ Bảy 21:00.
 - **Admin:** Đào Hợp Thịnh (Thủ quỹ, Phụ trách Đội), Nguyễn Đức Thắng (Phụ trách Đội).
@@ -30,15 +33,24 @@ _Cập nhật: 03/12/2026_
 - [x] PDF v16 chuyển sang `Slides.batchUpdate`, sửa lỗi quá 6 phút làm mất người (file cũ chỉ có 21/23).
 - [x] Poster cho 23 cầu thủ (03/12: làm lại 4 poster Văn Trường, Xuân Vũ, Nam, Thoại bằng ảnh mới), kèm ảnh tổng hợp (`/home/user/OCFC-poster-23-cau-thu.zip`, `/home/user/OCFC-poster-tong-hop.jpg`).
 - [x] Đối soát sổ với sao kê: thu 19.750.000 · chi 7.040.000 · **dư 12.710.000**.
-- [x] Thêm thành viên mới **Đỗ Việt Minh Khôi** (SV, số áo 26, đăng ký đá giải, phí giải 500k chưa đóng). Danh sách giải hiện có **24 người**.
+- [x] Thêm thành viên mới **Đỗ Việt Minh Khôi** (SV, số áo 26, đăng ký đá giải, phí giải 500k chưa đóng).
+- [x] 03/12: **Khổng Văn Chiến không đá giải** → bỏ "x" ở cột Đăng ký (PHÍ GIẢI), phí giải = 0; 500k CK 30/11 tính quỹ CLB quý T12–T2 (đã tick ở tab 2026). Xoá poster của Chiến (vào Thùng rác Drive), làm lại ảnh poster tổng hợp còn 22 người. Danh sách giải còn **23 người**.
+- [x] 03/12: Đối soát sao kê BIDV 02/11–03/12: thu 19.750.000 · chi 16.690.000 · **dư 3.060.000** (bổ sung khoản áo bib 350k ngày 02/12 vào sổ: T12-THU CHI "Mua sắm dụng cụ" = 7.690.000, tab 2026 AB66). Ảnh báo cáo tách 2 quỹ (`tools/bao-cao/gen.py` + `shot.js`), file Drive BÁO CÁO `OCFC_BaoCaoThuChi_20261203_v2.png`: Quỹ CLB 5.620.000 + Quỹ giải −2.560.000 (23 áo × 220k tính vào giải, 9 áo dự phòng tính Quỹ CLB). Lưu ý: trên sheet 9tr lệ phí giải vẫn nằm ở dòng "Quà tặng" (bot nhầm vì từ khoá "cup"), sẽ sửa khi tách quỹ giải.
+- [ ] Đề xuất tách 3 nhánh Nội bộ / Giải / Giao hữu: `docs/DE-XUAT-3-NHANH.md` (đã duyệt, đang làm).
+- [x] **Bước 1–2 (v17, 03/12):** tab QUỸ GIẢI (17 khoản thu phí giải 11.500.000, chi lệ phí 9.000.000 + áo 23 × 220k 5.060.000 → dư −2.560.000). T12-THU CHI chỉ còn Quỹ CLB (thu 13.310.000 gồm "Nhận từ quỹ giải (áo đấu)" 5.060.000, chi 7.690.000, dư 5.620.000). Bot: phí giải và chi giải ghi vào QUỸ GIẢI; lệ phí giải không còn nhầm thành Quà tặng; đối soát = CLB + giải; tin Zalo/app hiện Quỹ CLB · Quỹ giải. Người chưa đăng ký giải: phí giải 0 (tiền vào quỹ hết). STK BTC giải sửa thành "Lệ phí tham dự giải".
+- [~] Bước 3 (đóng quỹ theo tháng): **huỷ 03/12** – giữ đóng theo quý như cũ.
+- [ ] Bước 4: nút "Đăng ký đá giải" + duyệt trong app; PDF/poster đọc từ danh sách đăng ký.
+- [ ] Bước 5: giao hữu (khách chỉ cần tên/tên Zalo; chỉ người check-in trả; suất SV/GK = ½; tiền lẻ dư vào Quỹ CLB; có thể chia ngoài app).
 
 ## 4. Việc còn mở
 | # | Việc | Ai làm |
 |---|---|---|
-| 1 | Dán code **v16** vào Apps Script → Deploy → New version, chạy lại `xemThuPdfDangKy` và kiểm tra PDF đủ 24 người | Thịnh |
+| 0 | Dán code **v17** vào Apps Script → Deploy → New version (bắt buộc để bot ghi tiền giải vào QUỸ GIẢI) | Thịnh |
+| 1 | (v16 cũ) Dán code vào Apps Script → Deploy → New version, in lại PDF danh sách thi đấu (nút In danh sách giải trong app hoặc `xemThuPdfDangKy`) – phải ra **23 người**, không còn Chiến. PDF cũ trên Drive Claude không xoá được, anh tự xoá | Thịnh |
 | 2 | Xác nhận tên đúng: "Đỗ Việt Minh Khôi" (theo form) hay "Nguyễn Minh Khôi" | Thịnh |
 | 3 | Minh Khôi đăng nhập app, đặt PIN, up ảnh rõ mặt, đóng 500k phí giải | Minh Khôi |
-| 4 | Làm poster cho Minh Khôi khi đã có ảnh (cho đủ bộ 24 người) | Claude |
+| 4 | Làm poster cho Minh Khôi khi đã có ảnh (cho đủ bộ 23 người) | Claude |
+| 6 | Duyệt đề xuất 3 nhánh (`docs/DE-XUAT-3-NHANH.md`), trả lời 4 câu hỏi cuối file | Thịnh |
 | 5 | Ghi khoản 10k chuyển thử macro vào "Khoản thu khác" (nếu muốn) | Thịnh |
 
 ## 5. Lưu ý vận hành
