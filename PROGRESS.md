@@ -1,6 +1,6 @@
 # TIẾN ĐỘ – APP QUỸ OCEAN CITY FC 2026
 
-_Cập nhật: 03/12/2026_
+_Cập nhật: 03/12/2026 (chiều)_
 
 ## 1. Tổng quan hệ thống
 | Thành phần | Thông tin |
@@ -32,7 +32,7 @@ _Cập nhật: 03/12/2026_
 - [x] Đối soát sổ với sao kê: thu 19.750.000 · chi 7.040.000 · **dư 12.710.000**.
 - [x] Thêm thành viên mới **Đỗ Việt Minh Khôi** (SV, số áo 26, đăng ký đá giải, phí giải 500k chưa đóng).
 - [x] 03/12: **Khổng Văn Chiến không đá giải** → bỏ "x" ở cột Đăng ký (PHÍ GIẢI), phí giải = 0; 500k CK 30/11 tính quỹ CLB quý T12–T2 (đã tick ở tab 2026). Xoá poster của Chiến (vào Thùng rác Drive), làm lại ảnh poster tổng hợp còn 22 người. Danh sách giải còn **23 người**.
-- [x] 03/12: Ảnh báo cáo thu chi tách 2 sổ (`tools/bao-cao/gen.py` + `shot.js`), lưu Drive BÁO CÁO `OCFC_BaoCaoThuChi_20261203.png`. Tài khoản: thu 19.750.000 · chi 16.340.000 · **dư 3.410.000** = Quỹ CLB 910.000 + Quỹ giải 2.500.000. Còn phải thu: quỹ quý 25.750.000, phí giải 6.000.000.
+- [x] 03/12: Đối soát sao kê BIDV 02/11–03/12: thu 19.750.000 · chi 16.690.000 · **dư 3.060.000** (bổ sung khoản áo bib 350k ngày 02/12 vào sổ: T12-THU CHI "Mua sắm dụng cụ" = 7.690.000, tab 2026 AB66). Ảnh báo cáo tách 2 quỹ (`tools/bao-cao/gen.py` + `shot.js`), file Drive BÁO CÁO `OCFC_BaoCaoThuChi_20261203_v2.png`: Quỹ CLB 5.620.000 + Quỹ giải −2.560.000 (23 áo × 220k tính vào giải, 9 áo dự phòng tính Quỹ CLB). Lưu ý: trên sheet 9tr lệ phí giải vẫn nằm ở dòng "Quà tặng" (bot nhầm vì từ khoá "cup"), sẽ sửa khi tách quỹ giải.
 - [ ] Đề xuất tách 3 nhánh Nội bộ / Giải / Giao hữu: `docs/DE-XUAT-3-NHANH.md` (chờ duyệt).
 
 ## 4. Việc còn mở

@@ -43,7 +43,7 @@ html=f'''<!doctype html><html><head><meta charset="utf-8"><link href="https://fo
 .li{{display:flex;justify-content:space-between;gap:16px;font-size:20px;padding:7px 0;border-bottom:1px dashed #cfd8e0}} .li span{{color:#3b5875}} .li em{{font-style:normal;font-size:15px;display:block;color:#7a8c9c}}
 .li b{{white-space:nowrap}} .tot{{display:flex;justify-content:space-between;font-size:22px;font-weight:800;padding:10px 0 4px}}
 .bal{{margin:8px 24px 20px;padding:14px 20px;border-radius:12px;background:#eaf6f5;display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:24px}}
-.bal b{{font-family:Anton;font-weight:400;font-size:44px;color:#1CA39E}} .box:not(.g) .bal{{background:#e6edf4}} .box:not(.g) .bal b{{color:#0A2E52}}
+.bal b.neg{{color:#c0392b !important}} .bal b{{font-family:Anton;font-weight:400;font-size:44px;color:#1CA39E}} .box:not(.g) .bal{{background:#e6edf4}} .box:not(.g) .bal b{{color:#0A2E52}}
 .due{{margin:0 24px 20px;font-size:18px;color:#3b5875}}
 table{{width:100%;border-collapse:collapse;font-size:17px}} th{{text-align:left;font-size:15px;letter-spacing:1px;color:#3b5875;padding:10px 8px;border-bottom:2px solid #0A2E52}}
 td{{white-space:nowrap;padding:7px 6px;border-bottom:1px solid #e3e8ed}} td.n{{font-weight:700}} td.r,th.r{{text-align:right}} tr:nth-child(even) td{{background:#f7f9fb}}
@@ -52,8 +52,8 @@ b.ok{{color:#11806f}} b.part{{color:#c07a00}} b.no{{color:#c0392b}}
 .ft{{margin-top:26px;font-size:18px;color:#3b5875;line-height:1.6;border-top:2px solid #cfd8e0;padding-top:16px}}
 </style></head><body><div class="p">
 <div class="hd"><img src="data:image/png;base64,{logo}"><div><h1>BÁO CÁO THU CHI <i>OCEAN CITY FC</i></h1><p>Cập nhật 03/12/2026 · Đối soát với sao kê tài khoản quỹ</p></div></div>
-<div class="tk"><div class="k"><span>TỔNG THU (TÀI KHOẢN)</span><b>{f(19750000)}</b></div><div class="k"><span>TỔNG CHI (TÀI KHOẢN)</span><b>{f(16340000)}</b></div><div class="k t"><span>SỐ DƯ TÀI KHOẢN</span><b>{f(3410000)}</b></div></div>
-<p class="note">Số dư tài khoản 3.410.000 = Quỹ CLB 910.000 + Quỹ giải 2.500.000. Từ nay tiền quỹ CLB và tiền giải được theo dõi riêng.</p>
+<div class="tk"><div class="k"><span>TỔNG THU (TÀI KHOẢN)</span><b>{f(19750000)}</b></div><div class="k"><span>TỔNG CHI (TÀI KHOẢN)</span><b>{f(16690000)}</b></div><div class="k t"><span>SỐ DƯ TÀI KHOẢN</span><b>{f(3060000)}</b></div></div>
+<p class="note">Khớp sao kê BIDV 02/11–03/12/2026. Số dư 3.060.000 = Quỹ CLB 5.620.000 + Quỹ giải −2.560.000 (Quỹ CLB đang ứng trước cho giải).</p>
 <div class="two">
 <div class="box"><h2>① QUỸ CLB (sinh hoạt nội bộ)<small>Quý T12–T2 · TV 1.500.000 · GK/SV 500.000</small></h2>
 <div class="sec"><h3>THU</h3>
@@ -62,19 +62,22 @@ b.ok{{color:#11806f}} b.part{{color:#c07a00}} b.no{{color:#c0392b}}
 <div class="li"><span>Quỹ đóng dần<em>Gia Huy 250.000</em></span><b>250.000</b></div>
 <div class="tot"><span>Tổng thu</span><span>8.250.000</span></div></div>
 <div class="sec"><h3>CHI</h3>
-<div class="li"><span>Mua sắm dụng cụ<em>Áo thi đấu OCFC (01/12); đặt cọc cờ lưu niệm, băng đeo tay</em></span><b>7.340.000</b></div>
-<div class="tot"><span>Tổng chi</span><span>7.340.000</span></div></div>
-<div class="bal"><span>Dư quỹ CLB</span><b>910.000</b></div>
+<div class="li"><span>9 áo đấu dự phòng<em>9 × 220.000 (tổng 32 áo = 7.040.000, 23 áo tính cho cầu thủ giải)</em></span><b>1.980.000</b></div>
+<div class="li"><span>Áo bib tập luyện<em>02/12</em></span><b>350.000</b></div>
+<div class="li"><span>Đặt cọc cờ lưu niệm, băng đeo tay<em>03/12</em></span><b>300.000</b></div>
+<div class="tot"><span>Tổng chi</span><span>2.630.000</span></div></div>
+<div class="bal"><span>Dư quỹ CLB</span><b>5.620.000</b></div>
 <p class="due">Còn phải thu quý T12–T2: <b>{f(qp-qd)}</b> · {sum(1 for x in quy if x[2]<phiQ(x[1]))}/32 người chưa đủ</p></div>
-<div class="box g"><h2>② QUỸ GIẢI Cúp Tứ Hùng YMY 2026<small>Phí giải · TV 1.000.000 · GK/SV 500.000 · 23 cầu thủ đăng ký</small></h2>
+<div class="box g"><h2>② QUỸ GIẢI Cúp Tứ Hùng YMY 2026<small>Phí giải (đã gồm áo 220k) · TV 1.000.000 · GK/SV 500.000 · 23 cầu thủ</small></h2>
 <div class="sec"><h3>THU</h3>
 <div class="li"><span>Phí giải đã đóng (17 người)</span><b>11.500.000</b></div>
 <div class="tot"><span>Tổng thu</span><span>11.500.000</span></div></div>
 <div class="sec"><h3>CHI</h3>
-<div class="li"><span>Lệ phí tham dự giải<em>Nộp BTC Cúp Tứ Hùng YMY 2026</em></span><b>9.000.000</b></div>
-<div class="tot"><span>Tổng chi</span><span>9.000.000</span></div></div>
-<div class="bal"><span>Dư quỹ giải</span><b>2.500.000</b></div>
-<p class="due">Phí giải phải thu: {f(gp)} · đã thu {f(gd)} · <b>còn thiếu {f(gp-gd)}</b> (6 người)</p></div>
+<div class="li"><span>Lệ phí tham dự giải<em>Nộp BTC Cúp Tứ Hùng YMY 2026 (03/12)</em></span><b>9.000.000</b></div>
+<div class="li"><span>Áo đấu cầu thủ giải<em>23 × 220.000 (trừ vào phí giải)</em></span><b>5.060.000</b></div>
+<div class="tot"><span>Tổng chi</span><span>14.060.000</span></div></div>
+<div class="bal"><span>Dư quỹ giải</span><b class="neg">−2.560.000</b></div>
+<p class="due">Phí giải phải thu: {f(gp)} · đã thu {f(gd)} · <b>còn thiếu {f(gp-gd)}</b> (6 người). Thu đủ và không phát sinh thêm → dư khoảng 3.440.000, quyết toán hoàn lại từng người.</p></div>
 </div>
 <div class="two" style="margin-top:28px">
 <div class="box"><h2>DANH SÁCH ĐÓNG QUỸ QUÝ T12–T2<small>32 thành viên đang sinh hoạt</small></h2><div class="tw"><table><tr><th>#</th><th>Họ và tên</th><th>Loại</th><th class="r">Phải đóng</th><th class="r">Đã đóng</th><th>Tình trạng</th></tr>{qh}
@@ -84,6 +87,7 @@ b.ok{{color:#11806f}} b.part{{color:#c07a00}} b.no{{color:#c0392b}}
 </div>
 <div class="ft">• <b>Khổng Văn Chiến</b> không tham gia giải: khoản 500.000 CK ngày 30/11 tính là quỹ CLB quý T12–T2, đã rút khỏi danh sách thi đấu.<br>
 • Nguyễn Văn Quang (GK) và Nguyễn Văn Thoại (GK) đóng mức 500.000. Phạm Văn Tâm đã rời đội (02/12), không tính phải thu.<br>
+• Áo đấu: 32 bộ × 220.000. 23 cầu thủ dự giải trả áo bằng phí giải; 9 bộ dự phòng thuộc Quỹ CLB. Cờ, băng đeo tay, áo bib dùng chung → Quỹ CLB.<br>
 • Quét QR trong app, ghi nội dung "QUY" để đóng quỹ CLB, "PHI GIAI" để đóng phí giải.</div>
 </div></body></html>'''
 open('bc.html','w').write(html)
