@@ -30,15 +30,19 @@ _Cập nhật: 03/12/2026_
 - [x] PDF v16 chuyển sang `Slides.batchUpdate`, sửa lỗi quá 6 phút làm mất người (file cũ chỉ có 21/23).
 - [x] Poster cho 23 cầu thủ (03/12: làm lại 4 poster Văn Trường, Xuân Vũ, Nam, Thoại bằng ảnh mới), kèm ảnh tổng hợp (`/home/user/OCFC-poster-23-cau-thu.zip`, `/home/user/OCFC-poster-tong-hop.jpg`).
 - [x] Đối soát sổ với sao kê: thu 19.750.000 · chi 7.040.000 · **dư 12.710.000**.
-- [x] Thêm thành viên mới **Đỗ Việt Minh Khôi** (SV, số áo 26, đăng ký đá giải, phí giải 500k chưa đóng). Danh sách giải hiện có **24 người**.
+- [x] Thêm thành viên mới **Đỗ Việt Minh Khôi** (SV, số áo 26, đăng ký đá giải, phí giải 500k chưa đóng).
+- [x] 03/12: **Khổng Văn Chiến không đá giải** → bỏ "x" ở cột Đăng ký (PHÍ GIẢI), phí giải = 0; 500k CK 30/11 tính quỹ CLB quý T12–T2 (đã tick ở tab 2026). Xoá poster của Chiến (vào Thùng rác Drive), làm lại ảnh poster tổng hợp còn 22 người. Danh sách giải còn **23 người**.
+- [x] 03/12: Ảnh báo cáo thu chi tách 2 sổ (`tools/bao-cao/gen.py` + `shot.js`), lưu Drive BÁO CÁO `OCFC_BaoCaoThuChi_20261203.png`. Tài khoản: thu 19.750.000 · chi 16.340.000 · **dư 3.410.000** = Quỹ CLB 910.000 + Quỹ giải 2.500.000. Còn phải thu: quỹ quý 25.750.000, phí giải 6.000.000.
+- [ ] Đề xuất tách 3 nhánh Nội bộ / Giải / Giao hữu: `docs/DE-XUAT-3-NHANH.md` (chờ duyệt).
 
 ## 4. Việc còn mở
 | # | Việc | Ai làm |
 |---|---|---|
-| 1 | Dán code **v16** vào Apps Script → Deploy → New version, chạy lại `xemThuPdfDangKy` và kiểm tra PDF đủ 24 người | Thịnh |
+| 1 | Dán code **v16** vào Apps Script → Deploy → New version, in lại PDF danh sách thi đấu (nút In danh sách giải trong app hoặc `xemThuPdfDangKy`) – phải ra **23 người**, không còn Chiến. PDF cũ trên Drive Claude không xoá được, anh tự xoá | Thịnh |
 | 2 | Xác nhận tên đúng: "Đỗ Việt Minh Khôi" (theo form) hay "Nguyễn Minh Khôi" | Thịnh |
 | 3 | Minh Khôi đăng nhập app, đặt PIN, up ảnh rõ mặt, đóng 500k phí giải | Minh Khôi |
-| 4 | Làm poster cho Minh Khôi khi đã có ảnh (cho đủ bộ 24 người) | Claude |
+| 4 | Làm poster cho Minh Khôi khi đã có ảnh (cho đủ bộ 23 người) | Claude |
+| 6 | Duyệt đề xuất 3 nhánh (`docs/DE-XUAT-3-NHANH.md`), trả lời 4 câu hỏi cuối file | Thịnh |
 | 5 | Ghi khoản 10k chuyển thử macro vào "Khoản thu khác" (nếu muốn) | Thịnh |
 
 ## 5. Lưu ý vận hành
