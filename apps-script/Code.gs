@@ -4922,71 +4922,84 @@ function appChonDangKy_() {
 /** PDF A4 dọc (Google Slides): nền trắng ngà, logo góc trái, tiêu đề, đội trưởng/đội phó, 25 ô ảnh (12 + 13).
  *  Cần bật dịch vụ nâng cao "Google Slides API" (Dịch vụ › + › Google Slides API). */
 function appPdfDangKy_() {
+  // Vẽ bằng 1 lần Slides API batchUpdate (nhanh, không vượt 6 phút); ảnh chèn riêng bằng SlidesApp (1 lệnh/ảnh).
+  if (typeof Slides === "undefined") throw appLoi_("Cần bật dịch vụ Google Slides API (Apps Script › Dịch vụ › + › Google Slides API)");
   var C = { xanh: "#0A2E52", ngoc: "#1CA39E", nga: "#F8F8F1", trang: "#FFFFFF", xam: "#EFEDE2", chu2: "#5A625E" }, FONT = "Be Vietnam Pro";
-  var W = 595.28, H = 841.89, L = appDsDangKyGiai_(), ds = L.ds, tg = appFmt_(new Date(), "yyyyMMdd_HHmm");
+  var L = appDsDangKyGiai_(), ds = L.ds, tg = appFmt_(new Date(), "yyyyMMdd_HHmm");
   var mau; try { mau = DriveApp.getFileById(GIAI.mauA4); } catch (e) { throw appLoi_("Không thấy file mẫu A4 \"OCFC_Mau_A4_DanhSachDangKy\" trên Drive – báo Claude tạo lại"); }
-  var id = mau.makeCopy("OCFC_DangKyThiDau_" + tg + " (tạm)").getId();   // sao chép file mẫu A4 → khổ giấy luôn đúng
-  var pres = SlidesApp.openById(id), s1 = pres.getSlides()[0];
-  W = pres.getPageWidth(); H = pres.getPageHeight();
+  var id = mau.makeCopy("OCFC_DangKyThiDau_" + tg + " (tạm)").getId();
+  var pres = SlidesApp.openById(id), s1 = pres.getSlides()[0], W = pres.getPageWidth(), H = pres.getPageHeight();
   s1.getPageElements().forEach(function (e) { e.remove(); });
   var soO = L.soO, trangs = [s1];
-  for (var t = 1; t < 1 + Math.ceil(Math.max(0, soO - GIAI.trang1) / GIAI.moiTrang); t++) { var sx = pres.appendSlide(SlidesApp.PredefinedLayout.BLANK); sx.getPageElements().forEach(function (e) { e.remove(); }); trangs.push(sx); }
-  trangs.forEach(function (s) { s.getBackground().setSolidFill(C.nga); });
+  for (var t = 1; t < 1 + Math.ceil(Math.max(0, soO - GIAI.trang1) / GIAI.moiTrang); t++) trangs.push(pres.appendSlide(SlidesApp.PredefinedLayout.BLANK));
+  var pid = trangs.map(function (sl) { return sl.getObjectId(); });
 
-  function chu(s, txt, x, y, w, h, size, mau, dam, canh) {
-    var b = s.insertTextBox(txt, x, y, w, h), t = b.getText();
-    t.getTextStyle().setFontFamily(FONT).setFontSize(size).setForegroundColor(mau).setBold(!!dam);
-    t.getParagraphStyle().setParagraphAlignment(canh || SlidesApp.ParagraphAlignment.CENTER);
-    b.setContentAlignment(SlidesApp.ContentAlignment.MIDDLE);
-    return b;
-  }
-  function hop(s, kieu, x, y, w, h, nen, vien, day) {
-    var sh = s.insertShape(kieu, x, y, w, h);
-    if (nen) sh.getFill().setSolidFill(nen); else sh.getFill().setTransparent();
-    if (vien) sh.getBorder().setWeight(day || 1).getLineFill().setSolidFill(vien); else sh.getBorder().setTransparent();
-    return sh;
-  }
-  function anhVua(s, blob, x, y, w, h) {   // giữ tỉ lệ, căn giữa trong khung
-    var im = s.insertImage(blob), k = Math.min(w / im.getWidth(), h / im.getHeight()), iw = im.getWidth() * k, ih = im.getHeight() * k;
-    im.setWidth(iw).setHeight(ih).setLeft(x + (w - iw) / 2).setTop(y + (h - ih) / 2);
-    return im;
+  var M = 34, COT = 4, GAP = 10, CW = (W - 2 * M - (COT - 1) * GAP) / COT, PW = 96, PH = 128, CH = 182;
+  function viTri(k) {
+    var sau = k >= GIAI.trang1, ti = sau ? 1 + Math.floor((k - GIAI.trang1) / GIAI.moiTrang) : 0, kk = sau ? (k - GIAI.trang1) % GIAI.moiTrang : k;
+    var x = M + (kk % COT) * (CW + GAP), y = (sau ? 30 : 146) + Math.floor(kk / COT) * (CH + GAP);
+    return { ti: ti, x: x, y: y, px: x + (CW - PW) / 2, py: y + 8 };
   }
 
-  // ---- đầu trang 1 ----
-  var M = 34;
-  try { anhVua(s1, UrlFetchApp.fetch(APP_LINK.replace(/\/?$/, "/") + "logo-full.png").getBlob(), M - 4, 20, 96, 86); } catch (e) {}   // logo có chữ OCEAN CITY FC
-  chu(s1, "DANH SÁCH ĐĂNG KÝ THI ĐẤU", M + 70, 30, W - 2 * (M + 70), 34, 22, C.xanh, true);
-  chu(s1, GIAI.ten.toUpperCase(), M + 70, 64, W - 2 * (M + 70), 18, 11, C.ngoc, true);
-  hop(s1, SlidesApp.ShapeType.RECTANGLE, W / 2 - 40, 88, 80, 2.5, C.ngoc, null);
-  var tdp = chu(s1, "Đội trưởng: " + GIAI.doiTruong + "\nĐội phó: " + GIAI.doiPho, W / 2, 100, W / 2 - M, 34, 11, C.xanh, false, SlidesApp.ParagraphAlignment.END);   // căn lề phải
-  ["Đội trưởng:", "Đội phó:"].forEach(function (k) { var f = tdp.getText().find(k); f.forEach(function (r) { r.getTextStyle().setBold(true); }); });
-
-  // ---- lưới ô ----
-  var COT = 4, GAP = 10, CW = (W - 2 * M - (COT - 1) * GAP) / COT, PW = 96, PH = 128, CH = 182;
-  function o(s, x, y, k, x0) {
-    hop(s, SlidesApp.ShapeType.ROUND_RECTANGLE, x, y, CW, CH, C.trang, C.xanh, 1.25);
-    var px = x + (CW - PW) / 2, py = y + 8;
-    if (!x0) { hop(s, SlidesApp.ShapeType.RECTANGLE, px, py, PW, PH, C.xam, C.xanh, 0.75); return; }   // ô trống giữ chỗ
-    var idA = appStr_(x0.h["Ảnh đại diện"]), ok = false;
-    hop(s, SlidesApp.ShapeType.RECTANGLE, px, py, PW, PH, C.xam, null);
-    if (idA) { try { anhVua(s, DriveApp.getFileById(idA).getBlob(), px, py, PW, PH); ok = true; } catch (e) {} }
-    if (!ok) chu(s, "Chưa có ảnh", px, py, PW, PH, 8, C.chu2, false);
-    hop(s, SlidesApp.ShapeType.RECTANGLE, px, py, PW, PH, null, C.xanh, 1.25);              // viền ảnh xanh biển sâu
-    var so = appStr_(x0.h["Số áo"]);
-    // số áo đã ghi ở dòng dưới ảnh → không gắn nhãn số lên ảnh (tránh che mặt)
-    if (x0.ten === GIAI.doiTruong) { var c = hop(s, SlidesApp.ShapeType.ELLIPSE, px - 7, py - 7, 22, 22, C.ngoc, C.trang, 1.5); var tc = c.getText(); tc.setText("C");
-      tc.getTextStyle().setFontFamily(FONT).setFontSize(10).setBold(true).setForegroundColor(C.trang); tc.getParagraphStyle().setParagraphAlignment(SlidesApp.ParagraphAlignment.CENTER); c.setContentAlignment(SlidesApp.ContentAlignment.MIDDLE); }
-    var ns = appStr_(x0.h["Ngày sinh"]).split("-"), ngay = ns.length === 3 ? ns[2] + "/" + ns[1] + "/" + ns[0] : "";
-    chu(s, (k + 1) + ". " + x0.ten, x + 3, py + PH + 3, CW - 6, 16, 8.5, C.xanh, true);
-    chu(s, (so ? "Số áo " + so + " · " : "") + (x0.vt || ""), x + 3, py + PH + 18, CW - 6, 12, 7.5, C.ngoc, true);
-    chu(s, ngay, x + 3, py + PH + 30, CW - 6, 12, 7.5, C.chu2, false);
-  }
+  // 1) Ảnh (logo + ảnh cầu thủ 3:4) – chèn thẳng đúng vị trí, mỗi ảnh 1 lệnh
+  try { var lb = UrlFetchApp.fetch(APP_LINK.replace(/\/?$/, "/") + "logo-full.png").getBlob(); s1.insertImage(lb, M - 4, 22, 92, 82); } catch (e) {}
+  var coAnh = {};
   for (var k = 0; k < soO; k++) {
-    var sau = k >= GIAI.trang1, ti = sau ? 1 + Math.floor((k - GIAI.trang1) / GIAI.moiTrang) : 0, kk = sau ? (k - GIAI.trang1) % GIAI.moiTrang : k, s = trangs[ti];
-    var y0 = sau ? 30 : 146, x = M + (kk % COT) * (CW + GAP), y = y0 + Math.floor(kk / COT) * (CH + GAP);
-    o(s, x, y, k, ds[k]);
+    var x0 = ds[k], idA = x0 ? appStr_(x0.h["Ảnh đại diện"]) : ""; if (!idA) continue;
+    var v = viTri(k);
+    try { trangs[v.ti].insertImage(DriveApp.getFileById(idA).getBlob(), v.px, v.py, PW, PH); coAnh[k] = 1; } catch (e) {}
   }
   pres.saveAndClose();
+
+  // 2) Toàn bộ khung, chữ, màu – 1 lần batchUpdate
+  var R = [], dem = 0, sau = {};   // sau: trang → các khung nền cần đẩy ra sau ảnh
+  function oid() { return "o" + (++dem) + "_" + tg.replace(/\D/g, ""); }
+  function mau_(hex) { return { solidFill: { color: { rgbColor: rgb_(hex) } } }; }
+  function ep(page, x, y, w, h) { return { pageObjectId: page, size: { width: { magnitude: w, unit: "PT" }, height: { magnitude: h, unit: "PT" } }, transform: { scaleX: 1, scaleY: 1, translateX: x, translateY: y, unit: "PT" } }; }
+  function hop(page, kieu, x, y, w, h, nen, vien, day, raSau) {
+    var i0 = oid();
+    R.push({ createShape: { objectId: i0, shapeType: kieu, elementProperties: ep(page, x, y, w, h) } });
+    R.push({ updateShapeProperties: { objectId: i0, fields: "shapeBackgroundFill,outline,contentAlignment", shapeProperties: {
+      shapeBackgroundFill: nen ? mau_(nen) : { propertyState: "NOT_RENDERED" },
+      outline: vien ? { outlineFill: mau_(vien), weight: { magnitude: day || 1, unit: "PT" } } : { propertyState: "NOT_RENDERED" }, contentAlignment: "MIDDLE" } } });
+    if (raSau) (sau[page] = sau[page] || []).push(i0);
+    return i0;
+  }
+  function chu(page, txt, x, y, w, h, size, mauChu, dam, canh, i0) {
+    if (!i0) { i0 = oid(); R.push({ createShape: { objectId: i0, shapeType: "TEXT_BOX", elementProperties: ep(page, x, y, w, h) } });
+      R.push({ updateShapeProperties: { objectId: i0, fields: "contentAlignment", shapeProperties: { contentAlignment: "MIDDLE" } } }); }
+    if (!txt) return i0;
+    R.push({ insertText: { objectId: i0, text: txt } });
+    R.push({ updateTextStyle: { objectId: i0, textRange: { type: "ALL" }, fields: "fontFamily,fontSize,foregroundColor,bold",
+      style: { fontFamily: FONT, fontSize: { magnitude: size, unit: "PT" }, foregroundColor: { opaqueColor: { rgbColor: rgb_(mauChu) } }, bold: !!dam } } });
+    R.push({ updateParagraphStyle: { objectId: i0, textRange: { type: "ALL" }, fields: "alignment", style: { alignment: canh || "CENTER" } } });
+    return i0;
+  }
+  pid.forEach(function (p) { R.push({ updatePageProperties: { objectId: p, fields: "pageBackgroundFill.solidFill.color", pageProperties: { pageBackgroundFill: mau_(C.nga) } } }); });
+  // đầu trang 1
+  var p1 = pid[0];
+  chu(p1, "DANH SÁCH ĐĂNG KÝ THI ĐẤU", M + 70, 30, W - 2 * (M + 70), 34, 22, C.xanh, true);
+  chu(p1, GIAI.ten.toUpperCase(), M + 70, 64, W - 2 * (M + 70), 18, 11, C.ngoc, true);
+  hop(p1, "RECTANGLE", W / 2 - 40, 88, 80, 2.5, C.ngoc, null);
+  var dt = "Đội trưởng: " + GIAI.doiTruong + "\nĐội phó: " + GIAI.doiPho, tdp = chu(p1, dt, W / 2, 100, W / 2 - M, 34, 11, C.xanh, false, "END");
+  ["Đội trưởng:", "Đội phó:"].forEach(function (kw) { var a = dt.indexOf(kw); R.push({ updateTextStyle: { objectId: tdp, textRange: { type: "FIXED_RANGE", startIndex: a, endIndex: a + kw.length }, fields: "bold", style: { bold: true } } }); });
+  // lưới ô
+  for (var k2 = 0; k2 < soO; k2++) {
+    var q = viTri(k2), pg = pid[q.ti], m = ds[k2];
+    hop(pg, "ROUND_RECTANGLE", q.x, q.y, CW, CH, C.trang, C.xanh, 1.25, true);          // nền ô (đẩy ra sau ảnh)
+    hop(pg, "RECTANGLE", q.px, q.py, PW, PH, C.xam, null, 0, true);                      // nền khung ảnh
+    if (m && !coAnh[k2]) chu(pg, "Chưa có ảnh", q.px, q.py, PW, PH, 8, C.chu2, false);
+    hop(pg, "RECTANGLE", q.px, q.py, PW, PH, null, C.xanh, 1.25);                         // viền ảnh xanh biển sâu
+    if (!m) continue;
+    if (m.ten === GIAI.doiTruong) { var cid = hop(pg, "ELLIPSE", q.px - 7, q.py - 7, 22, 22, C.ngoc, C.trang, 1.5); chu(pg, "C", 0, 0, 0, 0, 10, C.trang, true, "CENTER", cid); }
+    var so = appStr_(m.h["Số áo"]), ns = appStr_(m.h["Ngày sinh"]).split("-"), ngay = ns.length === 3 ? ns[2] + "/" + ns[1] + "/" + ns[0] : "";
+    chu(pg, (k2 + 1) + ". " + m.ten, q.x + 3, q.py + PH + 3, CW - 6, 16, 8.5, C.xanh, true);
+    chu(pg, (so ? "Số áo " + so + " · " : "") + (m.vt || ""), q.x + 3, q.py + PH + 18, CW - 6, 12, 7.5, C.ngoc, true);
+    if (ngay) chu(pg, ngay, q.x + 3, q.py + PH + 30, CW - 6, 12, 7.5, C.chu2, false);
+  }
+  Object.keys(sau).forEach(function (pg2) { R.push({ updatePageElementsZOrder: { pageElementObjectIds: sau[pg2], operation: "SEND_TO_BACK" } }); });   // giữ thứ tự: nền ô dưới, nền ảnh trên
+  for (var b = 0; b < R.length; b += 450) Slides.Presentations.batchUpdate({ requests: R.slice(b, b + 450) }, id);
+
   var src = DriveApp.getFileById(id), pdf = DriveApp.getFolderById(REPORT_FOLDER_ID).createFile(src.getAs("application/pdf")).setName("OCFC_DangKyThiDau_" + tg + ".pdf");
   pdf.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
   src.setTrashed(true);
