@@ -1,6 +1,6 @@
 # TIẾN ĐỘ – APP QUỸ OCEAN CITY FC 2026
 
-_Cập nhật: 03/12/2026 (chiều)_
+_Cập nhật: 04/12/2026_
 
 ## 1. Tổng quan hệ thống
 | Thành phần | Thông tin |
@@ -37,6 +37,7 @@ _Cập nhật: 03/12/2026 (chiều)_
 - [x] Poster cho 23 cầu thủ (03/12: làm lại 4 poster Văn Trường, Xuân Vũ, Nam, Thoại bằng ảnh mới), kèm ảnh tổng hợp (`/home/user/OCFC-poster-23-cau-thu.zip`, `/home/user/OCFC-poster-tong-hop.jpg`).
 - [x] Đối soát sổ với sao kê: thu 19.750.000 · chi 7.040.000 · **dư 12.710.000**.
 - [x] Thêm thành viên mới **Đỗ Việt Minh Khôi** (SV, số áo 15 — đổi với Phạm Văn Tùng, Tùng nhận 26 — đăng ký đá giải, phí giải 500k chưa đóng).
+- [x] 04/12: Thêm 2 TV mới từ form ĐĂNG KÝ: **Nguyễn Đình Dương** (Player, DF, size L, số áo chờ chọn – xin 31 đã có Tuấn Anh) và **Mừng Vũ** (Player, MF, size XL, số 20). Chưa đăng ký giải. Sĩ số 35, đang sinh hoạt 34.
 - [x] 03/12: **Khổng Văn Chiến không đá giải** → bỏ "x" ở cột Đăng ký (PHÍ GIẢI), phí giải = 0; 500k CK 30/11 tính quỹ CLB quý T12–T2 (đã tick ở tab 2026). Xoá poster của Chiến (vào Thùng rác Drive), làm lại ảnh poster tổng hợp còn 22 người. Danh sách giải còn **23 người**.
 - [x] 03/12: Đối soát sao kê BIDV 02/11–03/12: thu 19.750.000 · chi 16.690.000 · **dư 3.060.000** (bổ sung khoản áo bib 350k ngày 02/12 vào sổ: T12-THU CHI "Mua sắm dụng cụ" = 7.690.000, tab 2026 AB66). Ảnh báo cáo tách 2 quỹ (`tools/bao-cao/gen.py` + `shot.js`), file Drive BÁO CÁO `OCFC_BaoCaoThuChi_20261203_v2.png`: Quỹ CLB 5.620.000 + Quỹ giải −2.560.000 (23 áo × 220k tính vào giải, 9 áo dự phòng tính Quỹ CLB). Lưu ý: trên sheet 9tr lệ phí giải vẫn nằm ở dòng "Quà tặng" (bot nhầm vì từ khoá "cup"), sẽ sửa khi tách quỹ giải.
 - [ ] Đề xuất tách 3 nhánh Nội bộ / Giải / Giao hữu: `docs/DE-XUAT-3-NHANH.md` (đã duyệt, đang làm).
@@ -57,6 +58,7 @@ _Cập nhật: 03/12/2026 (chiều)_
 | 3 | Minh Khôi đăng nhập app, đặt PIN, up ảnh rõ mặt, đóng 500k phí giải | Minh Khôi |
 | 4 | Làm poster cho Minh Khôi khi đã có ảnh (cho đủ bộ 23 người) | Claude |
 | 6 | Duyệt đề xuất 3 nhánh (`docs/DE-XUAT-3-NHANH.md`), trả lời 4 câu hỏi cuối file | Thịnh |
+| 7 | Nguyễn Đình Dương chọn số áo khác (31 đã có người) | Thịnh |
 | 5 | Ghi khoản 10k chuyển thử macro vào "Khoản thu khác" (nếu muốn) | Thịnh |
 
 ## 5. Lưu ý vận hành
