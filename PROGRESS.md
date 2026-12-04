@@ -38,6 +38,7 @@ _Cập nhật: 04/12/2026_
 - [x] Đối soát sổ với sao kê: thu 19.750.000 · chi 7.040.000 · **dư 12.710.000**.
 - [x] Thêm thành viên mới **Đỗ Việt Minh Khôi** (SV, số áo 15 — đổi với Phạm Văn Tùng, Tùng nhận 26 — đăng ký đá giải, phí giải 500k chưa đóng).
 - [x] 04/12: Thêm 2 TV mới từ form ĐĂNG KÝ: **Nguyễn Đình Dương** (Player, DF, size L, **số 31**) và **Mừng Vũ** (Player, MF, size XL, **số 1**). Chưa đăng ký giải. Đổi số: Nguyễn Mạnh Cường 1 → 20, Nguyễn Tuấn Anh bỏ số 31 (chờ chọn số mới). Phạm Văn Tâm quay lại Active (bỏ ngày rời). **Cả 35 người Active**.
+- [x] 04/12: **Mừng Vũ đăng ký giải** (x, phí 1tr chưa đóng) → danh sách giải **25 người**; áo nội bộ 25 × 220k = 5.500.000. Ảnh: Minh Khôi, Đình Dương đã có; Mừng Vũ chưa up.
 - [x] 04/12 chiều: **Chi 1.600.000 backdrop ra mắt CLB** (Dao Hop Thinh CK qua Zalo) – bot ghi vào "Chi phí khác", đã chuyển sang "Liên hoan, sự kiện". **Thu 1tr Nguyễn Đức Thắng đóng hộ phí giải cho Nguyễn Đình Dương** – bot ghi nhầm "quỹ đóng dần" của Thắng, đã chuyển sang QUỸ GIẢI; Đình Dương đăng ký giải (x), danh sách giải **24 người**. Áo đấu nội bộ 24 × 220k = 5.280.000 (Đình Dương lấy áo dự phòng). Sau ghi: Quỹ CLB dư 4.240.000 · Quỹ giải −1.280.000 · tổng 2.960.000.
 - [x] 03/12: **Khổng Văn Chiến không đá giải** → bỏ "x" ở cột Đăng ký (PHÍ GIẢI), phí giải = 0; 500k CK 30/11 tính quỹ CLB quý T12–T2 (đã tick ở tab 2026). Xoá poster của Chiến (vào Thùng rác Drive), làm lại ảnh poster tổng hợp còn 22 người. Danh sách giải còn **23 người**.
 - [x] 03/12: Đối soát sao kê BIDV 02/11–03/12: thu 19.750.000 · chi 16.690.000 · **dư 3.060.000** (bổ sung khoản áo bib 350k ngày 02/12 vào sổ: T12-THU CHI "Mua sắm dụng cụ" = 7.690.000, tab 2026 AB66). Ảnh báo cáo tách 2 quỹ (`tools/bao-cao/gen.py` + `shot.js`), file Drive BÁO CÁO `OCFC_BaoCaoThuChi_20261203_v2.png`: Quỹ CLB 5.620.000 + Quỹ giải −2.560.000 (23 áo × 220k tính vào giải, 9 áo dự phòng tính Quỹ CLB). Lưu ý: trên sheet 9tr lệ phí giải vẫn nằm ở dòng "Quà tặng" (bot nhầm vì từ khoá "cup"), sẽ sửa khi tách quỹ giải.
@@ -57,7 +58,7 @@ _Cập nhật: 04/12/2026_
 | 1 | (v16 cũ) Dán code vào Apps Script → Deploy → New version, in lại PDF danh sách thi đấu (nút In danh sách giải trong app hoặc `xemThuPdfDangKy`) – phải ra **23 người**, không còn Chiến. PDF cũ trên Drive Claude không xoá được, anh tự xoá | Thịnh |
 | 2 | Xác nhận tên đúng: "Đỗ Việt Minh Khôi" (theo form) hay "Nguyễn Minh Khôi" | Thịnh |
 | 3 | Minh Khôi đăng nhập app, đặt PIN, up ảnh rõ mặt, đóng 500k phí giải | Minh Khôi |
-| 4 | Làm poster cho Minh Khôi khi đã có ảnh (cho đủ bộ 23 người) | Claude |
+| 4 | Poster cho Minh Khôi, Đình Dương (đã có ảnh), Mừng Vũ (chờ ảnh) | Claude |
 | 6 | Duyệt đề xuất 3 nhánh (`docs/DE-XUAT-3-NHANH.md`), trả lời 4 câu hỏi cuối file | Thịnh |
 | 7 | Nguyễn Tuấn Anh và Phạm Văn Tâm chọn số áo | Thịnh |
 | 5 | Ghi khoản 10k chuyển thử macro vào "Khoản thu khác" (nếu muốn) | Thịnh |
