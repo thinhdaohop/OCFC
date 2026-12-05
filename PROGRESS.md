@@ -7,7 +7,7 @@ _Cập nhật: 04/12/2026_
 |---|---|
 | App (PWA) | https://thinhdaohop.github.io/OCFC/ · repo riêng https://github.com/thinhdaohop/ocfc (ELP ở repo `elp-app`, không dùng chung) |
 | File quỹ | Google Sheet "QUỸ OCEAN CITY FC 2026" |
-| Apps Script | Code mới nhất **v20** (đã deploy, Phiên bản 14): https://docs.google.com/document/d/1OVKEPbwdaPEg09zxMKiwvhAyOiksHHp2Rmi6XDQIMZw/edit |
+| Apps Script | Code mới nhất **v22** (chờ anh Thịnh dán + Deploy): https://docs.google.com/document/d/1t0UbDBnamlZuJvF7OBKhiacigBr-rKKRVWIO2R21p9o/edit |
 | Bot ngân hàng | MacroDroid (nhân bản từ macro ELP) → POST biến động BIDV về /exec |
 | Zalo bot | Đã thêm vào nhóm, có ZALO_CHAT_ID |
 | Màu / logo | Deep Ocean Blue #0A2E52 · Aqua Teal #1CA39E · Ivory #F8F8F1 · logo có chữ (`logo-full.png`) |
