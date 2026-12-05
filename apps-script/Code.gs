@@ -5,6 +5,7 @@
  *   + phí giải Cúp Tứ Hùng YMY Mùa Ấm 2026 (TV 1.000.000đ, GK/SV 500.000đ) – tab PHÍ GIẢI.
  *   Tiền vào: trừ phí giải còn thiếu trước (CHỈ người có "x" ở cột Đăng ký), phần còn lại vào quỹ (đủ quý thì tick, lẻ giữ ở "Quỹ đóng dần").
  *   v17: tiền giải ghi riêng ở tab QUỸ GIẢI (sổ thu/chi riêng), không cộng vào THU CHI / tab 2026. Số dư tài khoản = Quỹ CLB + Quỹ giải.
+ *   v22: bot không còn nhận nhầm tên từ chữ "tai" (tiền tố ngân hàng) và "tien"/"ao" trong nội dung (vd "tien quan ao" → Minh Tiến, Đức Tài).
  *   v21: tab 2026 cột C = TYPE (Player / Stu / Guest), không còn trạng thái Guest. Trạng thái chỉ Active / Inactive / Left (Guest để trống).
  *        Guest = tham gia ngắn hạn (thử việc, khách mời, chỉ đá giải): không đóng quỹ, không điểm danh/vote/check-in; đá giải/giao hữu thì tính phí tại đó.
  *        Mức GK lấy từ Vị trí đá = GK (HỒ SƠ). Vị trí đá: GK / DF / MF / FW. Cột "Loại" HỒ SƠ bỏ, gộp vào TYPE.
@@ -77,7 +78,9 @@ function phiGiai_(pos) { return (pos === "GK" || pos === "Stu") ? GIAI.GK : GIAI
 /** Tên 1 chữ trùng từ thông dụng → không dùng làm bí danh đơn lẻ. */
 var COMMON_WORDS = ["quy", "thang", "tuan", "ba", "hai", "tu", "son", "dung", "long", "duy",
   "dat", "van", "vu", "nhat", "hoa", "minh", "anh", "viet", "nam", "bac", "quan", "ngoc",
-  "tung", "truong", "kiem", "dang", "doan", "lai", "hoan", "luat", "thinh", "phuoc", "khang"];
+  "tung", "truong", "kiem", "dang", "doan", "lai", "hoan", "luat", "thinh", "phuoc", "khang",
+  // v22: chữ thường gặp trong nội dung CK – không dùng làm bí danh 1 chữ ("tien quan ao", "tai MSCBVNVX")
+  "tien", "tai", "ao", "giai", "phi", "khoan", "nhanh"];
 
 
 
@@ -90,6 +93,7 @@ var EXTRA_ALIASES = {
   "Đào Hợp Thịnh": ["thinh suy"],
   "Nguyễn Văn Trường": ["truong anh"],
   "Nguyễn Tuấn Anh": ["tuan ca"],
+  "Mừng Vũ": ["mugvu"],                                     // v22: tên TK VCB "Mugvu"
   "Phạm Đức Ninh": ["ninh alexiss", "ninh alexis"],
   "Nguyễn Xuân Trường": ["truong tq"],
   "Phan Phú Lâm": ["lam voi"],
@@ -326,8 +330,13 @@ function buildMembers(rows) {
 
 
 /** Trả về danh sách thành viên được nhắc trong ND (khớp nguyên từ, không dấu). */
+/** v22: bỏ tiền tố ngân hàng "TKThe :xxx, tai BANK." để chữ "tai" không khớp nhầm tên (vd Đức Tài). */
+function boTienToNH_(content) {
+  return String(content || "").replace(/^.*?\btai\s+[A-Za-z]+\s*\.\s*/i, "");
+}
+
 function timThanhVien(content, members) {
-  var t = normalize(content), hits = [];
+  var t = normalize(boTienToNH_(content)), hits = [];
   members.forEach(function (m) {
     var used = null;
     m.aliases.forEach(function (a) { if (t.indexOf(" " + a + " ") !== -1 && (!used || a.length > used.length)) used = a; });
