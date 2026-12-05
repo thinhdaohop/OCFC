@@ -7,7 +7,7 @@ _Cập nhật: 04/12/2026_
 |---|---|
 | App (PWA) | https://thinhdaohop.github.io/OCFC/ · repo riêng https://github.com/thinhdaohop/ocfc (ELP ở repo `elp-app`, không dùng chung) |
 | File quỹ | Google Sheet "QUỸ OCEAN CITY FC 2026" |
-| Apps Script | Code mới nhất **v22** (chờ anh Thịnh dán + Deploy): https://docs.google.com/document/d/1t0UbDBnamlZuJvF7OBKhiacigBr-rKKRVWIO2R21p9o/edit |
+| Apps Script | Code mới nhất **v23** (chờ anh Thịnh dán + Deploy): https://docs.google.com/document/d/1N0-DfgmD24RvDrqiedQ2Ern7IGs91BhmDWrq54HnQvo/edit |
 | Bot ngân hàng | MacroDroid (nhân bản từ macro ELP) → POST biến động BIDV về /exec |
 | Zalo bot | Đã thêm vào nhóm, có ZALO_CHAT_ID |
 | Màu / logo | Deep Ocean Blue #0A2E52 · Aqua Teal #1CA39E · Ivory #F8F8F1 · logo có chữ (`logo-full.png`) |
@@ -38,6 +38,7 @@ _Cập nhật: 04/12/2026_
 - [x] Đối soát sổ với sao kê: thu 19.750.000 · chi 7.040.000 · **dư 12.710.000**.
 - [x] Thêm thành viên mới **Đỗ Việt Minh Khôi** (SV, số áo 15 — đổi với Phạm Văn Tùng, Tùng nhận 26 — đăng ký đá giải, phí giải 500k chưa đóng).
 - [x] 04/12: Thêm 2 TV mới từ form ĐĂNG KÝ: **Nguyễn Đình Dương** (Player, DF, size L, **số 31**) và **Mừng Vũ** (Player, MF, size XL, **số 1**). Chưa đăng ký giải. Đổi số: Nguyễn Mạnh Cường 1 → 20, Nguyễn Tuấn Anh bỏ số 31 (chờ chọn số mới). Phạm Văn Tâm quay lại Active (bỏ ngày rời). **Cả 35 người Active**.
+- [x] 05/12: **v23 – tiền áo đấu là phiếu thu riêng.** ND có "ao"/"quan ao"/"ao dau" (không nhắc quỹ): người đá giải → QUỸ GIẢI khoản "Tiền áo đấu", tính vào Đã đóng giải (áo đã gồm trong phí giải; quyết toán cuối giải chia đều mọi chi phí giải – lệ phí, áo, chi khác – theo suất: TV 1 suất full, SV/GK ½ suất); người không đá giải → Quỹ CLB dòng mới **"Thu tiền áo đấu"** (T12-THU CHI dòng 24), không tính quỹ quý. Tiền quỹ của thành viên mới **chưa gồm** tiền áo.
 - [x] 05/12: **Vũ Tuấn Mạnh CK 220k tiền áo** ("tien quan ao", Viettel Money) – bot nhận nhầm Minh Tiến/Đức Tài (chữ "tien" và "tai" của tiền tố ngân hàng), chưa ghi sổ → ghi tay QUỸ GIẢI + PHÍ GIẢI (Tuấn Mạnh đã đóng 220k/500k). Số dư khớp bot: 2.842.000. **v22** sửa bot: bỏ tiền tố "TKThe…, tai BANK." khi dò tên; "tien, tai, ao, giai, phi, khoan, nhanh" không còn làm bí danh 1 chữ; thêm bí danh "mugvu" cho Mừng Vũ.
 - [x] 04/12: **Mừng Vũ đăng ký giải** (x, phí 1tr chưa đóng) → danh sách giải **25 người**; áo nội bộ 25 × 220k = 5.500.000. Ảnh: Minh Khôi, Đình Dương đã có; Mừng Vũ chưa up.
 - [x] 04/12 chiều: **Chi 1.600.000 backdrop ra mắt CLB** (Dao Hop Thinh CK qua Zalo) – bot ghi vào "Chi phí khác", đã chuyển sang "Liên hoan, sự kiện". **Thu 1tr Nguyễn Đức Thắng đóng hộ phí giải cho Nguyễn Đình Dương** – bot ghi nhầm "quỹ đóng dần" của Thắng, đã chuyển sang QUỸ GIẢI; Đình Dương đăng ký giải (x), danh sách giải **24 người**. Áo đấu nội bộ 24 × 220k = 5.280.000 (Đình Dương lấy áo dự phòng). Sau ghi: Quỹ CLB dư 4.240.000 · Quỹ giải −1.280.000 · tổng 2.960.000.
