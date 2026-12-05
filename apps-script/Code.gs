@@ -5,6 +5,7 @@
  *   + phí giải Cúp Tứ Hùng YMY Mùa Ấm 2026 (TV 1.000.000đ, GK/SV 500.000đ) – tab PHÍ GIẢI.
  *   Tiền vào: trừ phí giải còn thiếu trước (CHỈ người có "x" ở cột Đăng ký), phần còn lại vào quỹ (đủ quý thì tick, lẻ giữ ở "Quỹ đóng dần").
  *   v17: tiền giải ghi riêng ở tab QUỸ GIẢI (sổ thu/chi riêng), không cộng vào THU CHI / tab 2026. Số dư tài khoản = Quỹ CLB + Quỹ giải.
+ *   v24: dò tên bỏ đuôi "toi <STK> DAO HOP THINH tai BIDV" (VCB) – không nhận nhầm chủ TK quỹ; bí danh "truong beo".
  *   v23: tiền áo đấu (ND có "ao") là phiếu thu riêng: người đá giải → QUỸ GIẢI "Tiền áo đấu" (gồm trong phí giải); người khác → Quỹ CLB "Thu tiền áo đấu", không tính quỹ.
  *   v22: bot không còn nhận nhầm tên từ chữ "tai" (tiền tố ngân hàng) và "tien"/"ao" trong nội dung (vd "tien quan ao" → Minh Tiến, Đức Tài).
  *   v21: tab 2026 cột C = TYPE (Player / Stu / Guest), không còn trạng thái Guest. Trạng thái chỉ Active / Inactive / Left (Guest để trống).
@@ -92,7 +93,7 @@ var EXTRA_ALIASES = {
   "Nguyễn Văn Quang": ["quang lux", "quang simon"],
   "Lưu Xuân Vũ": ["xuan vu"],
   "Đào Hợp Thịnh": ["thinh suy"],
-  "Nguyễn Văn Trường": ["truong anh"],
+  "Nguyễn Văn Trường": ["truong anh", "truong beo"],
   "Nguyễn Tuấn Anh": ["tuan ca"],
   "Mừng Vũ": ["mugvu"],                                     // v22: tên TK VCB "Mugvu"
   "Phạm Đức Ninh": ["ninh alexiss", "ninh alexis"],
@@ -333,7 +334,8 @@ function buildMembers(rows) {
 /** Trả về danh sách thành viên được nhắc trong ND (khớp nguyên từ, không dấu). */
 /** v22: bỏ tiền tố ngân hàng "TKThe :xxx, tai BANK." để chữ "tai" không khớp nhầm tên (vd Đức Tài). */
 function boTienToNH_(content) {
-  return String(content || "").replace(/^.*?\btai\s+[A-Za-z]+\s*\.\s*/i, "");
+  return String(content || "").replace(/^.*?\btai\s+[A-Za-z]+\s*\.\s*/i, "")
+    .replace(/\s+t[oớ]i\s+\d{6,}\b.*$/i, "");   // v23: bỏ đuôi "toi <STK> DAO HOP THINH tai BIDV" (tên chủ TK quỹ, không phải người nộp)
 }
 
 function timThanhVien(content, members) {
