@@ -358,20 +358,77 @@
       return x + "</div>";
     }
     function giaiNgoai(g) {
-      var d = g.dangKy, ok = d.tyLe >= 60;
-      return '<div><div class="row"><b style="font-size:17px;color:#0A2E52">' + esc(g.ten) + '</b><span class="sp"></span>' + pill(g.trangThai) + "</div>" +
+      var d = g.dangKy, ok = d.tyLe >= 60, id = "q" + g.ma.replace(/\W/g, ""), doi = g.doi || [], lg = g.lichGiai || [], tk = g.thongKe;
+      var logoDoi = function (ten) { var x = doi.filter(function (y) { return y.ten.toLowerCase() === String(ten).toLowerCase(); })[0]; return x && x.logo ? '<img class="tlogo" src="' + esc(x.logo) + '" alt="">' : '<i class="gn-dot"></i>'; };
+      var sec = function (ic, tit, n, body, mo) { return '<details class="gn-sec"' + (mo ? " open" : "") + "><summary>" + ic + " " + tit + (n != null ? ' <span class="muted">(' + n + ")</span>" : "") + "</summary>" + body + "</details>"; };
+      var x = '<div><div class="row"><b style="font-size:17px;color:#0A2E52">' + esc(g.ten) + '</b><span class="sp"></span>' + pill(g.trangThai) + "</div>" +
         '<div class="muted">' + esc(ngayVN(g.tu)) + " – " + esc(ngayVN(g.den)) + (g.lePhi ? " · lệ phí " + vnd(g.lePhi) : "") + (g.coc ? " · cọc " + vnd(g.coc) : "") + "</div>" +
         (g.ghiChu ? '<div class="muted" style="font-size:13px">' + esc(g.ghiChu) + "</div>" : "") +
-        '<div class="row" style="margin-top:10px"><span class="muted" style="font-size:13px">Cam kết tham gia: <b style="color:#1A1D1E">' + d.so + "/" + d.tong + " (" + d.tyLe + '%)</b></span><span class="sp"></span><span class="pill ' + (ok ? "ok" : "warn") + '">' + (ok ? "Đủ 60%" : "Cần 60%") + "</span></div>" +
+        '<div class="row" style="margin-top:10px"><span class="muted" style="font-size:13px">Cam kết tham gia: <b style="color:#1A1D1E">' + d.so + "/" + d.tong + " (" + d.tyLe + '%)</b></span><span class="sp"></span><span class="pill ' + (ok ? "ok" : "warn") + '">' + (ok ? "Đạt trên 60%" : "Cần 60%") + "</span></div>" +
         '<div class="prog goal" style="margin-top:6px"><i style="width:' + Math.min(100, d.tyLe) + '%"></i><b style="left:60%"></b></div>' +
-        (d.ten.length ? '<div class="muted" style="font-size:12.5px;margin-top:6px">' + esc(d.ten.join(", ")) + "</div>" : "") +
-        '<button class="btn ' + (d.toi ? "ghost" : "") + '" data-dk="' + esc(g.ma) + '">' + (d.toi ? "Hủy đăng ký" : "✋ Tôi tham gia giải này") + "</button>" +
-        (g.lich.length ? '<ul class="list" style="margin-top:8px">' + g.lich.map(function (t) {
-          return '<li><div class="who"><b>vs ' + esc(t.doiThu) + "</b><span>" + esc(t.ngayVN + " · " + t.gio.replace(":", "h") + (t.san ? " · " + t.san : "")) + "</span></div>" + (t.kq ? '<b style="font-size:17px;color:#0A2E52">' + esc(t.kq) + "</b>" : "") + "</li>";
-        }).join("") + "</ul>" : "") +
-        (ad ? '<details class="fm"><summary>＋ Thêm trận của giải</summary><div class="grid2">' + f("Ngày", "date", "x" + g.ma + "N") + f("Giờ", "time", "x" + g.ma + "G", "", "15:00") + "</div>" +
-          f("Đối thủ", "text", "x" + g.ma + "D") + f("Sân", "text", "x" + g.ma + "S") + f("Tọa độ (không bắt buộc)", "text", "x" + g.ma + "T", "20.9496, 105.9398") +
-          '<button class="btn" data-ttg="' + esc(g.ma) + '">Thêm trận</button></details>' : "") + "</div>";
+        (g.loiThem ? '<div class="err">' + esc(g.loiThem) + "</div>" : "");
+      // 1. Danh sách đăng ký thi đấu
+      var dsb = (d.ds && d.ds.length ? '<div class="gn-dk">' + d.ds.map(function (m, i) {
+        return '<div class="gn-p">' + (m.anh ? '<img src="' + esc(anhUrl(m.anh, 160)) + '" alt="">' : '<span class="av">' + esc(String(m.nick || "?").slice(0, 2)) + "</span>") +
+          "<b>" + (i + 1) + ". " + esc(m.nick) + (m.dt ? " ©" : m.dp ? " (ĐP)" : "") + "</b><small>" + (m.so ? "Số " + esc(m.so) : "chưa có số") + (m.vt ? " · " + esc(m.vt) : "") + "</small></div>";
+      }).join("") + "</div>" : '<div class="empty">Chưa có ai đăng ký</div>') +
+        (d.lienKet ? '<div class="muted" style="font-size:12.5px;margin-top:6px">Đăng ký / hủy ở mục Quỹ › Ví › "Đăng ký đá giải" (admin duyệt). Ai chưa có ảnh vào Tôi › bấm ảnh để tải.</div>'
+          : '<button class="btn ' + (d.toi ? "ghost" : "") + '" data-dk="' + esc(g.ma) + '">' + (d.toi ? "Hủy đăng ký" : "✋ Tôi tham gia giải này") + "</button>");
+      x += sec("👥", "Danh sách đăng ký thi đấu", d.so, dsb, true);
+      // 2. Đội tham dự
+      var db = doi.length ? '<ul class="list">' + doi.map(function (t) {
+        return '<li><div class="row" style="gap:8px;flex:1;min-width:0;flex-wrap:wrap">' + (t.logo ? '<img class="tlogo l" src="' + esc(t.logo) + '" alt="">' : '<i class="gn-dot l"></i>') + "<b>" + esc(t.ten) + "</b>" + (t.bang ? ' <span class="pill">Bảng ' + esc(t.bang) + "</span>" : "") + (t.ghiChu ? ' <span class="muted" style="font-size:12.5px">' + esc(t.ghiChu) + "</span>" : "") + "</div>" +
+          (ad && t.row ? '<span class="sp"></span><button class="btn sm ghost" data-sdoi="' + t.row + '" data-gma="' + esc(g.ma) + '">Sửa</button>' : "") + "</li>";
+      }).join("") + "</ul>" : "";
+      if (ad) db += '<details class="fm" id="' + id + 'Df"><summary>＋ Thêm / sửa đội</summary><input type="hidden" id="' + id + 'Dr">' + f("Tên đội", "text", id + "Dt", "VD: FC Ecopark") +
+        '<div class="grid2">' + f("Bảng (nếu có)", "text", id + "Db", "A") + f("Ghi chú", "text", id + "Dg") + "</div>" +
+        '<div class="field"><label>Logo đội (ảnh vuông)</label><input type="file" accept="image/*" id="' + id + 'Dl"></div>' +
+        '<div class="row" style="gap:8px"><button class="btn" data-ldoi="' + esc(g.ma) + '">Lưu đội</button><button class="btn ghost" data-xdoi="' + esc(g.ma) + '" hidden>Xóa đội</button></div></details>';
+      x += sec("🛡️", "Đội tham dự", doi.length, db || '<div class="empty">Chưa có đội</div>');
+      // 3. Lịch thi đấu & kết quả
+      var lb = "";
+      if (lg.length) {
+        var vg = null;
+        lb = lg.map(function (t) {
+          var h2 = t.vong !== vg ? '<div class="gn-vong">' + esc(t.vong || "Trận đấu") + "</div>" : ""; vg = t.vong;
+          var ev = t.sk.filter(function (e) { return e.loai !== "Xuất sắc"; }), ic = { "Bàn thắng": "⚽", "Phản lưới": "⚽(PL)", "Kiến tạo": "🅰️", "Thẻ vàng": "🟨", "Thẻ đỏ": "🟥" };
+          var xs = t.sk.filter(function (e) { return e.loai === "Xuất sắc"; })[0];
+          return h2 + '<div class="gn-m' + (t.a.toLowerCase().indexOf("ocean") >= 0 || t.b.toLowerCase().indexOf("ocean") >= 0 ? " me" : "") + '">' +
+            '<div class="gn-mt">' + esc(t.ngayVN + (t.gio ? " · " + t.gio.replace(":", "h") : "") + (t.san ? " · " + t.san : "")) + "</div>" +
+            '<div class="gn-sc"><span class="a">' + esc(t.a) + " " + logoDoi(t.a) + '</span><b>' + (t.xong ? t.ba + " – " + t.bb : "vs") + '</b><span class="b">' + logoDoi(t.b) + " " + esc(t.b) + "</span></div>" +
+            (t.pa != null && t.pb != null ? '<div class="gn-mt">Luân lưu ' + t.pa + " – " + t.pb + "</div>" : "") +
+            (ev.length ? '<div class="gn-ev">' + ev.map(function (e) { return '<span class="' + (e.doi === t.b ? "r" : "") + '">' + (ic[e.loai] || "") + " " + esc(e.ten) + (e.phut ? " " + esc(e.phut) + "'" : "") + "</span>"; }).join("") + "</div>" : "") +
+            (xs ? '<div class="gn-mt">⭐ Xuất sắc: ' + esc(xs.ten) + "</div>" : "") +
+            (ad ? '<div class="row" style="justify-content:center;gap:6px;margin-top:6px"><button class="btn sm ghost" data-kq="' + esc(t.ma) + '" data-gma="' + esc(g.ma) + '">' + (t.xong ? "Sửa kết quả" : "Nhập kết quả") + '</button><button class="btn sm ghost" data-stran="' + esc(t.ma) + '" data-gma="' + esc(g.ma) + '">Sửa lịch</button></div><div id="kq' + esc(t.ma) + '"></div>' : "") + "</div>";
+        }).join("");
+      } else if (g.lich.length) lb = '<ul class="list">' + g.lich.map(function (t) {
+        return '<li><div class="who"><b>vs ' + esc(t.doiThu) + "</b><span>" + esc(t.ngayVN + " · " + t.gio.replace(":", "h") + (t.san ? " · " + t.san : "")) + "</span></div>" + (t.kq ? '<b style="font-size:17px;color:#0A2E52">' + esc(t.kq) + "</b>" : "") + "</li>";
+      }).join("") + "</ul>";
+      if (ad) {
+        var op = function (sel) { return doi.map(function (t) { return '<option' + (t.ten === sel ? " selected" : "") + ">" + esc(t.ten) + "</option>"; }).join(""); };
+        lb += '<details class="fm" id="' + id + 'Tf"><summary>＋ Thêm / sửa trận</summary><input type="hidden" id="' + id + 'Tm">' + '<div class="grid2">' + f("Vòng / bảng", "text", id + "Tv", "VD: Bảng A - Lượt 1, Bán kết") + f("Sân", "text", id + "Ts") + "</div>" +
+          '<div class="grid2">' + f("Ngày", "date", id + "Tn") + f("Giờ", "time", id + "Tg") + "</div>" +
+          '<div class="grid2"><div class="field"><label>Đội A</label><select id="' + id + 'Ta">' + op(doi[0] && doi[0].ten) + '</select></div><div class="field"><label>Đội B</label><select id="' + id + 'Tb">' + op(doi[1] && doi[1].ten) + "</select></div></div>" +
+          '<div class="muted" style="font-size:12.5px;margin-top:6px">Thêm đội ở mục "Đội tham dự" trước. Trận có Ocean City sẽ tự tạo trận trong app để ae vote, check-in. Vòng có chữ "Bảng A" → tính BXH bảng A; "Tứ kết/Bán kết/Chung kết" không tính BXH.</div>' +
+          '<div class="row" style="gap:8px"><button class="btn" data-ltran="' + esc(g.ma) + '">Lưu trận</button><button class="btn ghost" data-xtran="' + esc(g.ma) + '" hidden>Xóa trận</button></div></details>';
+      }
+      x += sec("📅", "Lịch thi đấu & kết quả", lg.length || g.lich.length, lb || '<div class="empty">Chưa có lịch</div>');
+      // 4. BXH
+      var bx = (g.bxh || []).filter(function (b) { return b.doi.length; });
+      x += sec("📊", "Bảng xếp hạng", null, bx.length ? bx.map(function (b) {
+        return (b.bang ? '<div class="gn-vong">Bảng ' + esc(b.bang) + "</div>" : "") + '<table class="bxh gn-bxh"><tr><th>#</th><th class="l">Đội</th><th>Tr</th><th>T</th><th>H</th><th>B</th><th>HS</th><th>Đ</th></tr>' + b.doi.map(function (t, i) {
+          return '<tr' + (t.minh ? ' class="me"' : "") + "><td>" + (i + 1) + '</td><td class="l">' + (t.logo ? '<img class="tlogo" src="' + esc(t.logo) + '" alt="">' : "") + esc(t.ten) + "</td><td>" + t.st + "</td><td>" + t.t + "</td><td>" + t.h + "</td><td>" + t.b + "</td><td>" + (t.hs > 0 ? "+" : "") + t.hs + "</td><td><b>" + t.d + "</b></td></tr>";
+        }).join("") + "</table>";
+      }).join("") + '<div class="muted" style="font-size:12px;margin-top:6px">Thắng 3, hòa 1, thua 0 · xếp theo điểm → hiệu số → bàn thắng.</div>' : '<div class="empty">Chưa có đội</div>');
+      // 5. Thống kê
+      if (tk) {
+        var m = tk.minh, top = function (tit, arr, k) { return arr.length ? '<div class="gn-vong">' + tit + '</div><ol class="gn-top">' + arr.map(function (p) { return "<li" + (p.minh ? ' class="me"' : "") + "><span>" + esc(p.ten) + ' <small class="muted">' + esc(p.doi) + "</small></span><b>" + (k ? k(p) : p.so) + "</b></li>"; }).join("") + "</ol>" : ""; };
+        var tb = '<div class="gn-stat"><div><b>' + tk.soTran + "/" + tk.tongTran + "</b><small>trận đã đá</small></div><div><b>" + tk.ban + "</b><small>bàn thắng</small></div><div><b>" + tk.tb + "</b><small>bàn/trận</small></div></div>" +
+          (m.st ? '<div class="gn-vong">Ocean City</div><div class="gn-stat"><div><b>' + m.st + "</b><small>trận</small></div><div><b>" + m.t + "-" + m.h + "-" + m.b + "</b><small>T-H-B</small></div><div><b>" + m.bt + ":" + m.bb + "</b><small>bàn thắng:thua</small></div><div><b>" + m.sachLuoi + "</b><small>sạch lưới</small></div></div>" : "") +
+          top("⚽ Vua phá lưới", tk.ghiBan) + top("🅰️ Kiến tạo", tk.kienTao) + top("🟨🟥 Thẻ phạt", tk.the, function (p) { return (p.vang ? p.vang + "🟨" : "") + (p.do ? " " + p.do + "🟥" : ""); }) + top("⭐ Xuất sắc nhất trận", tk.xuatSac);
+        x += sec("📈", "Thống kê giải", null, tk.soTran || tk.ghiBan.length ? tb : '<div class="empty">Chưa có kết quả</div>');
+      }
+      return x + "</div>";
     }
     var v = function (id) { var e = document.getElementById(id); return e ? e.value : ""; };
     var nap = function (r) { S.gd = r; S.kq = {}; S.bxh = {}; veGiai(el); };
@@ -383,6 +440,62 @@
       var m = b.dataset.ttg;
       b.onclick = function () { run(b, api("taoTranNgoai", { loai: "Giải ngoài", maGiai: m, ngay: v("x" + m + "N"), gio: v("x" + m + "G"), doiThu: v("x" + m + "D"), san: v("x" + m + "S"), toaDo: v("x" + m + "T") }), "Đã thêm trận ✅").then(nap).catch(function () {}); };
     });
+    // ---- giải ngoài: đội, lịch, kết quả (admin) ----
+    var gTim = function (ma) { return G.giai.filter(function (x) { return x.ma === ma; })[0]; }, gId = function (ma) { return "q" + ma.replace(/\W/g, ""); };
+    var setV = function (i2, val) { var e = document.getElementById(i2); if (e) e.value = val == null ? "" : val; };
+    var logoMoi = {};
+    el.querySelectorAll('input[type=file][id$="Dl"]').forEach(function (inp) { inp.onchange = function (e) { var f0 = e.target.files[0]; if (f0) nenAnh(f0, 256, 0.9, "image/png").then(function (b64) { logoMoi[inp.id] = b64; toast("Đã chọn logo"); }); }; });
+    el.querySelectorAll("[data-sdoi]").forEach(function (b) { b.onclick = function () {
+      var g = gTim(b.dataset.gma), i2 = gId(g.ma), t = g.doi.filter(function (x) { return String(x.row) === b.dataset.sdoi; })[0]; if (!t) return;
+      setV(i2 + "Dr", t.row); setV(i2 + "Dt", t.ten); setV(i2 + "Db", t.bang); setV(i2 + "Dg", t.ghiChu);
+      var fm = document.getElementById(i2 + "Df"); fm.open = true; fm.querySelector("[data-xdoi]").hidden = false; fm.scrollIntoView({ behavior: "smooth", block: "center" });
+    }; });
+    el.querySelectorAll("[data-ldoi]").forEach(function (b) { b.onclick = function () {
+      var ma = b.dataset.ldoi, i2 = gId(ma);
+      run(b, api("luuDoiGiai", { maGiai: ma, row: v(i2 + "Dr"), ten: v(i2 + "Dt"), bang: v(i2 + "Db"), ghiChu: v(i2 + "Dg"), logo: logoMoi[i2 + "Dl"] || "" }), "Đã lưu đội ✅").then(nap).catch(function () {});
+    }; });
+    el.querySelectorAll("[data-xdoi]").forEach(function (b) { b.onclick = function () {
+      var ma = b.dataset.xdoi, i2 = gId(ma); if (!confirm("Xóa đội " + v(i2 + "Dt") + "?")) return;
+      run(b, api("luuDoiGiai", { maGiai: ma, row: v(i2 + "Dr"), xoa: 1 }), "Đã xóa đội").then(nap).catch(function () {});
+    }; });
+    el.querySelectorAll("[data-stran]").forEach(function (b) { b.onclick = function () {
+      var g = gTim(b.dataset.gma), i2 = gId(g.ma), t = g.lichGiai.filter(function (x) { return x.ma === b.dataset.stran; })[0]; if (!t) return;
+      setV(i2 + "Tm", t.ma); setV(i2 + "Tv", t.vong); setV(i2 + "Ts", t.san); setV(i2 + "Tn", t.ngay); setV(i2 + "Tg", t.gio); setV(i2 + "Ta", t.a); setV(i2 + "Tb", t.b);
+      var fm = document.getElementById(i2 + "Tf"); fm.open = true; fm.querySelector("[data-xtran]").hidden = false; fm.scrollIntoView({ behavior: "smooth", block: "center" });
+    }; });
+    el.querySelectorAll("[data-ltran]").forEach(function (b) { b.onclick = function () {
+      var ma = b.dataset.ltran, i2 = gId(ma);
+      run(b, api("luuTranGiai", { maGiai: ma, ma: v(i2 + "Tm"), vong: v(i2 + "Tv"), san: v(i2 + "Ts"), ngay: v(i2 + "Tn"), gio: v(i2 + "Tg"), a: v(i2 + "Ta"), b: v(i2 + "Tb") }), "Đã lưu trận ✅").then(nap).catch(function () {});
+    }; });
+    el.querySelectorAll("[data-xtran]").forEach(function (b) { b.onclick = function () {
+      var ma = b.dataset.xtran, i2 = gId(ma); if (!confirm("Xóa trận này (cả kết quả)?")) return;
+      run(b, api("luuTranGiai", { maGiai: ma, ma: v(i2 + "Tm"), xoa: 1 }), "Đã xóa trận").then(nap).catch(function () {});
+    }; });
+    el.querySelectorAll("[data-kq]").forEach(function (b) { b.onclick = function () {
+      var g = gTim(b.dataset.gma), t = g.lichGiai.filter(function (x) { return x.ma === b.dataset.kq; })[0], box = document.getElementById("kq" + t.ma);
+      if (box.innerHTML) { box.innerHTML = ""; return; }
+      var sk = t.sk.map(function (e) { return { doi: e.doi, ct: e.ct, loai: e.loai, phut: e.phut }; }), dl = "dl" + t.ma.replace(/\W/g, "");
+      var tenOC = ((g.dangKy && g.dangKy.ds) || []).filter(function (m) { return m.ten; });
+      var num = function (k2, lab, val) { return '<div class="field"><label>' + lab + '</label><input type="number" min="0" inputmode="numeric" data-n="' + k2 + '" value="' + (val == null ? "" : val) + '"></div>'; };
+      var veSk = function () {
+        box.querySelector(".gn-sk").innerHTML = sk.map(function (e, i) {
+          return '<div class="gn-skr"><select data-i="' + i + '" data-k="doi"><option' + (e.doi !== t.b ? " selected" : "") + ">" + esc(t.a) + "</option><option" + (e.doi === t.b ? " selected" : "") + ">" + esc(t.b) + "</option></select>" +
+            '<select data-i="' + i + '" data-k="loai">' + g.skLoai.map(function (l) { return "<option" + (l === e.loai ? " selected" : "") + ">" + l + "</option>"; }).join("") + "</select>" +
+            '<input type="text" data-i="' + i + '" data-k="ct" list="' + dl + '" placeholder="Cầu thủ" value="' + esc(e.ct) + '"><input type="text" data-i="' + i + '" data-k="phut" inputmode="numeric" placeholder="Phút" value="' + esc(e.phut) + '"><button class="x" data-xs="' + i + '" aria-label="Xóa">×</button></div>';
+        }).join("");
+        box.querySelectorAll(".gn-sk [data-k]").forEach(function (inp) { inp.onchange = function () { sk[+inp.dataset.i][inp.dataset.k] = inp.value; }; });
+        box.querySelectorAll("[data-xs]").forEach(function (x2) { x2.onclick = function () { sk.splice(+x2.dataset.xs, 1); veSk(); }; });
+      };
+      box.innerHTML = '<div class="gn-kq"><div class="grid2">' + num("ba", esc(t.a), t.ba) + num("bb", esc(t.b), t.bb) + '</div><details><summary class="muted" style="font-size:13px">Luân lưu (nếu có)</summary><div class="grid2">' + num("pa", "Pen " + esc(t.a), t.pa) + num("pb", "Pen " + esc(t.b), t.pb) + "</div></details>" +
+        '<div class="gn-vong">Sự kiện (bàn thắng, kiến tạo, thẻ, xuất sắc)</div><div class="gn-sk"></div><datalist id="' + dl + '">' + tenOC.map(function (m) { return '<option value="' + esc(m.ten) + '">' + esc(m.nick) + (m.so ? " · số " + esc(m.so) : "") + "</option>"; }).join("") + "</datalist>" +
+        '<div class="row" style="gap:8px;margin-top:8px"><button class="btn sm ghost" data-them>＋ Thêm sự kiện</button><span class="sp"></span><button class="btn sm" data-luu>Lưu kết quả</button></div></div>';
+      veSk();
+      box.querySelector("[data-them]").onclick = function () { sk.push({ doi: t.a.toLowerCase().indexOf("ocean") >= 0 ? t.a : t.b.toLowerCase().indexOf("ocean") >= 0 ? t.b : t.a, ct: "", loai: "Bàn thắng", phut: "" }); veSk(); };
+      box.querySelector("[data-luu]").onclick = function () {
+        var n = function (k2) { return box.querySelector('[data-n="' + k2 + '"]').value; };
+        run(this, api("kqTranGiai", { maGiai: g.ma, ma: t.ma, ba: n("ba"), bb: n("bb"), pa: n("pa"), pb: n("pb"), sk: sk.map(function (e) { return { doi: e.doi || t.a, ct: e.ct, loai: e.loai, phut: e.phut }; }) }), "Đã lưu kết quả ✅").then(nap).catch(function () {});
+      };
+    }; });
     el.querySelectorAll("[data-dk]").forEach(function (b) { b.onclick = function () { run(b, api("dangKyGiai", { maGiai: b.dataset.dk }), "Đã cập nhật đăng ký").then(nap).catch(function () {}); }; });
     el.querySelectorAll("[data-gst]").forEach(function (b) {
       b.onclick = function () { if (b.dataset.gst === "Hủy" && !confirm("Hủy giải? Các vòng chưa đá sẽ bị hủy.")) return; run(b, api("suaGiai", { ma: b.dataset.gma, trangThai: b.dataset.gst }), "Đã cập nhật").then(nap).catch(function () {}); };

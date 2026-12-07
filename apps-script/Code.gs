@@ -6,6 +6,7 @@
  *   Tiền vào: trừ phí giải còn thiếu trước (CHỈ người có "x" ở cột Đăng ký), phần còn lại vào quỹ (đủ quý thì tick, lẻ giữ ở "Quỹ đóng dần").
  *   v17: tiền giải ghi riêng ở tab QUỸ GIẢI (sổ thu/chi riêng), không cộng vào THU CHI / tab 2026. Số dư tài khoản = Quỹ CLB + Quỹ giải.
  *   v24: dò tên bỏ đuôi "toi <STK> DAO HOP THINH tai BIDV" (VCB) – không nhận nhầm chủ TK quỹ; bí danh "truong beo".
+ *   v25: giải ngoài có Đội tham dự (tên, logo, bảng), DS đăng ký thi đấu (lấy cột Đăng ký tab PHÍ GIẢI, 25/32), Lịch – kết quả – sự kiện, BXH, Thống kê (tab ĐỘI GIẢI, LỊCH GIẢI, SỰ KIỆN GIẢI tự tạo).
  *   v23: tiền áo đấu (ND có "ao") là phiếu thu riêng: người đá giải → QUỸ GIẢI "Tiền áo đấu" (gồm trong phí giải); người khác → Quỹ CLB "Thu tiền áo đấu", không tính quỹ.
  *   v22: bot không còn nhận nhầm tên từ chữ "tai" (tiền tố ngân hàng) và "tien"/"ao" trong nội dung (vd "tien quan ao" → Minh Tiến, Đức Tài).
  *   v21: tab 2026 cột C = TYPE (Player / Stu / Guest), không còn trạng thái Guest. Trạng thái chỉ Active / Inactive / Left (Guest để trống).
@@ -4842,6 +4843,7 @@ function appGiaiView_(me) {
     } else {
       var ds2 = dk[g.ma] || [];
       o.dangKy = { so: ds2.length, tong: chinhThuc, tyLe: chinhThuc ? Math.round(ds2.length * 100 / chinhThuc) : 0, toi: me ? ds2.indexOf(me.ten) !== -1 : false, ten: ds2.map(function (n) { return nick(n, true); }) };
+      try { appGiaiNgoaiThem_(o, g, me); } catch (x) { Logger.log(x); o.loiThem = String(x.message || x); }
     }
     return o;
   }).sort(function (a, b) { return a.tu < b.tu ? 1 : -1; });
@@ -5445,3 +5447,191 @@ APP_API.tongQuan.run = function (req, me) {
   try { d.cauHinh.soAo = appSoAoDung_().map(function (x) { return { so: x.so, nick: x.nick, ten: x.ten }; }); } catch (e) { d.cauHinh.soAo = []; }
   return d;
 };
+
+
+
+// ---------- GIẢI NGOÀI (v25): đội tham dự + logo, DS đăng ký thi đấu, lịch, kết quả, BXH, thống kê ----------
+APP_TAB.DG = "ĐỘI GIẢI"; APP_TAB.LG = "LỊCH GIẢI"; APP_TAB.SG = "SỰ KIỆN GIẢI";
+APP_COT.DG = ["Mã giải", "Tên đội", "Logo", "Bảng", "Ghi chú"];
+APP_COT.LG = ["Mã trận", "Mã giải", "Vòng", "Ngày", "Giờ", "Sân", "Đội A", "Đội B", "Bàn A", "Bàn B", "Pen A", "Pen B", "Trạng thái", "Mã trận app", "Ghi chú"];
+APP_COT.SG = ["Mã trận", "Mã giải", "Đội", "Cầu thủ", "Loại", "Phút"];
+GIAI.maGiai = "GN261205";   // giải ngoài gắn với tab PHÍ GIẢI (DS đăng ký thi đấu lấy cột "Đăng ký" = x)
+GIAI.tongTV = 32;           // mẫu số tính % cam kết (thành viên chính thức tính theo Điều 9)
+var APP_SK_LOAI = ["Bàn thắng", "Phản lưới", "Kiến tạo", "Thẻ vàng", "Thẻ đỏ", "Xuất sắc"];
+function appLaDoiMinh_(ten) { var t = normalize(ten).trim(); return t === normalize(APP_ELP).trim() || t === "ocfc" || t === "ocean city fc"; }
+function appLaKnockout_(vong) { return /(^|\s)(ket|hang 3|tranh|play ?off|knock)/.test(normalize(vong)); }
+function appDoiGiai_(ma) {
+  var ds = appDoc_("DG").filter(function (r) { return appStr_(r["Mã giải"]) === ma && appStr_(r["Tên đội"]); })
+    .map(function (r) { return { row: r._row, ten: appStr_(r["Tên đội"]), logo: appStr_(r["Logo"]), bang: appStr_(r["Bảng"]), ghiChu: appStr_(r["Ghi chú"]) }; });
+  if (!ds.some(function (d) { return appLaDoiMinh_(d.ten); })) ds.unshift({ row: 0, ten: APP_ELP, logo: "logo.png", bang: "", ghiChu: "" });
+  ds.forEach(function (d) { d.minh = appLaDoiMinh_(d.ten); });
+  return ds;
+}
+function appLichGiai_(ma) {
+  var sk = {};
+  appDoc_("SG").filter(function (r) { return appStr_(r["Mã giải"]) === ma; }).forEach(function (r) {
+    var k2 = appStr_(r["Mã trận"]); (sk[k2] = sk[k2] || []).push({ row: r._row, doi: appStr_(r["Đội"]), ct: appStr_(r["Cầu thủ"]), loai: appStr_(r["Loại"]), phut: appStr_(r["Phút"]) });
+  });
+  return appDoc_("LG").filter(function (r) { return appStr_(r["Mã giải"]) === ma && appStr_(r["Mã trận"]); }).map(function (r) {
+    var so = function (x) { var s = appStr_(x); return s === "" ? null : appSo_(s); };
+    var t = { row: r._row, ma: appStr_(r["Mã trận"]), vong: appStr_(r["Vòng"]), ngay: appStr_(r["Ngày"]), gio: appStr_(r["Giờ"], "HH:mm"), san: appStr_(r["Sân"]),
+      a: appStr_(r["Đội A"]), b: appStr_(r["Đội B"]), ba: so(r["Bàn A"]), bb: so(r["Bàn B"]), pa: so(r["Pen A"]), pb: so(r["Pen B"]),
+      tt: appStr_(r["Trạng thái"]) || "Chưa đá", maApp: appStr_(r["Mã trận app"]), ghiChu: appStr_(r["Ghi chú"]) };
+    t.ngayVN = t.ngay ? appNgayVN_(t.ngay) : ""; t.xong = t.ba != null && t.bb != null;
+    t.sk = (sk[t.ma] || []).map(function (e) { var ten = appLaDoiMinh_(e.doi) ? appNick_(e.ct) || e.ct : e.ct; return { doi: e.doi, ct: e.ct, ten: ten, loai: e.loai, phut: e.phut }; })
+      .sort(function (x, y) { return (appSo_(x.phut) || 999) - (appSo_(y.phut) || 999); });
+    return t;
+  }).sort(function (x, y) { return (x.ngay + x.gio) < (y.ngay + y.gio) ? -1 : 1; });
+}
+/** BXH vòng bảng: thắng 3, hòa 1, thua 0; xếp theo điểm → hiệu số → bàn thắng → đối đầu bỏ qua. Trận knock-out không tính. */
+function appBxhGiai_(doi, lich) {
+  var T = {}, bangCua = {};
+  var lay = function (ten) { var k2 = normalize(ten).trim(); if (!T[k2]) { var d = doi.filter(function (x) { return normalize(x.ten).trim() === k2; })[0]; T[k2] = { ten: d ? d.ten : ten, logo: d ? d.logo : "", minh: appLaDoiMinh_(ten), bang: d ? d.bang : "", st: 0, t: 0, h: 0, b: 0, bt: 0, bb: 0, d: 0, gan: [] }; } return T[k2]; };
+  doi.forEach(function (d) { lay(d.ten); });
+  lich.forEach(function (m) {
+    if (!m.xong || appLaKnockout_(m.vong)) return;
+    var A = lay(m.a), B = lay(m.b);
+    [[A, m.ba, m.bb], [B, m.bb, m.ba]].forEach(function (x) {
+      var o = x[0]; o.st++; o.bt += x[1]; o.bb += x[2];
+      if (x[1] > x[2]) { o.t++; o.d += 3; o.gan.push("T"); } else if (x[1] === x[2]) { o.h++; o.d += 1; o.gan.push("H"); } else { o.b++; o.gan.push("B"); }
+    });
+    var bg = /bang\s+(\w+)/.exec(normalize(m.vong)); if (bg) { if (!A.bang) A.bang = bg[1].toUpperCase(); if (!B.bang) B.bang = bg[1].toUpperCase(); }
+  });
+  var nhom = {};
+  Object.keys(T).forEach(function (k2) { var o = T[k2]; o.hs = o.bt - o.bb; o.gan = o.gan.slice(-5); (nhom[o.bang] = nhom[o.bang] || []).push(o); });
+  return Object.keys(nhom).sort().map(function (bg) {
+    return { bang: bg, doi: nhom[bg].sort(function (x, y) { return (y.d - x.d) || (y.hs - x.hs) || (y.bt - x.bt) || x.ten.localeCompare(y.ten, "vi"); }) };
+  });
+}
+function appThongKeGiai_(lich) {
+  var xong = lich.filter(function (m) { return m.xong; }), ban = 0, minh = { st: 0, t: 0, h: 0, b: 0, bt: 0, bb: 0, sachLuoi: 0 }, dem = {};
+  xong.forEach(function (m) {
+    ban += m.ba + m.bb;
+    [[m.a, m.ba, m.bb], [m.b, m.bb, m.ba]].forEach(function (x) {
+      if (!appLaDoiMinh_(x[0])) return;
+      minh.st++; minh.bt += x[1]; minh.bb += x[2]; if (!x[2]) minh.sachLuoi++;
+      var kq = x[1] > x[2] ? "t" : x[1] === x[2] ? "h" : "b";
+      minh[kq]++;
+    });
+  });
+  lich.forEach(function (m) {
+    m.sk.forEach(function (e) {
+      if (!e.ct) return;
+      var k2 = e.loai + "|" + e.doi + "|" + e.ct;
+      (dem[k2] = dem[k2] || { loai: e.loai, doi: e.doi, ten: e.ten, minh: appLaDoiMinh_(e.doi), so: 0 }).so++;
+    });
+  });
+  var top = function (loai, n) { return Object.keys(dem).map(function (k2) { return dem[k2]; }).filter(function (x) { return x.loai === loai; }).sort(function (x, y) { return y.so - x.so || x.ten.localeCompare(y.ten, "vi"); }).slice(0, n || 10); };
+  var the = {}; ["Thẻ vàng", "Thẻ đỏ"].forEach(function (l) { top(l, 99).forEach(function (x) { var k2 = x.doi + "|" + x.ten; (the[k2] = the[k2] || { doi: x.doi, ten: x.ten, minh: x.minh, vang: 0, do: 0 })[l === "Thẻ vàng" ? "vang" : "do"] += x.so; }); });
+  return { soTran: xong.length, tongTran: lich.length, ban: ban, tb: xong.length ? Math.round(ban * 10 / xong.length) / 10 : 0, minh: minh,
+    ghiBan: top("Bàn thắng"), kienTao: top("Kiến tạo"), xuatSac: top("Xuất sắc", 5),
+    the: Object.keys(the).map(function (k2) { return the[k2]; }).sort(function (x, y) { return (y.do * 3 + y.vang) - (x.do * 3 + x.vang); }).slice(0, 10) };
+}
+/** Bổ sung vào view giải ngoài: đội, lịch, BXH, thống kê; giải gắn PHÍ GIẢI → DS đăng ký thi đấu lấy từ cột "Đăng ký". */
+function appGiaiNgoaiThem_(o, g, me) {
+  ["DG", "LG", "SG"].forEach(function (k2) { appTabTao_(k2); });
+  o.doi = appDoiGiai_(g.ma).map(function (d) { return { row: d.row, ten: d.ten, logo: d.logo, bang: d.bang, ghiChu: d.ghiChu, minh: d.minh }; });
+  o.lichGiai = appLichGiai_(g.ma);
+  o.bxh = appBxhGiai_(o.doi, o.lichGiai);
+  o.thongKe = appThongKeGiai_(o.lichGiai);
+  o.skLoai = APP_SK_LOAI;
+  if (g.ma === GIAI.maGiai) {
+    var L = appDsDangKyGiai_().ds, tong = GIAI.tongTV || o.dangKy.tong;
+    o.dangKy = { so: L.length, tong: tong, tyLe: tong ? Math.round(L.length * 100 / tong) : 0, toi: me ? L.some(function (x) { return x.ten === me.ten; }) : false, lienKet: true,
+      ten: L.map(function (x) { return nick(x.ten, true); }),
+      ds: L.map(function (x) { return { ten: x.ten, nick: nick(x.ten, true), so: appStr_(x.h["Số áo"]), vt: x.vt || x.pos, anh: appStr_(x.h["Ảnh đại diện"]), dt: x.ten === GIAI.doiTruong, dp: x.ten === GIAI.doiPho }; }) };
+  } else if (o.dangKy) o.dangKy.ds = o.dangKy.ten.map(function (n) { return { nick: n }; });
+}
+
+
+
+
+APP_API.luuDoiGiai = { quyen: "admin", run: function (req, me) {
+  var g = appGiaiMap_()[req.maGiai]; if (!g || g.loai !== "Giải ngoài") throw appLoi_("Chọn giải ngoài");
+  appTabTao_("DG");
+  var row = parseInt(req.row, 10) || 0, ten = String(req.ten || "").trim().slice(0, 60);
+  var cu = row ? appDoc_("DG").filter(function (r) { return r._row === row && appStr_(r["Mã giải"]) === g.ma; })[0] : null;
+  if (row && !cu) throw appLoi_("Không thấy đội");
+  var l = appKhoa_();
+  try {
+    if (req.xoa) { if (cu) appTab_("DG").deleteRow(row); }
+    else {
+      if (!ten) throw appLoi_("Nhập tên đội");
+      var trung = appDoc_("DG").filter(function (r) { return appStr_(r["Mã giải"]) === g.ma && r._row !== row && normalize(appStr_(r["Tên đội"])).trim() === normalize(ten).trim(); })[0];
+      if (trung) throw appLoi_("Đội " + ten + " đã có");
+      var o = { "Mã giải": g.ma, "Tên đội": ten, "Bảng": String(req.bang || "").trim().toUpperCase().slice(0, 10), "Ghi chú": String(req.ghiChu || "").slice(0, 200) };
+      if (req.logo) o["Logo"] = appLuuLogo_(req.logo, "Logo_" + g.ma + "_" + appAscii_(ten).replace(/\s+/g, "_"));
+      if (cu) {
+        appSua_("DG", row, o);
+        if (normalize(appStr_(cu["Tên đội"])).trim() !== normalize(ten).trim()) {   // đổi tên đội → đổi luôn trong lịch, sự kiện
+          var cuTen = normalize(appStr_(cu["Tên đội"])).trim();
+          appDoc_("LG").forEach(function (r) { if (appStr_(r["Mã giải"]) !== g.ma) return; var s = {}; if (normalize(appStr_(r["Đội A"])).trim() === cuTen) s["Đội A"] = ten; if (normalize(appStr_(r["Đội B"])).trim() === cuTen) s["Đội B"] = ten; if (Object.keys(s).length) appSua_("LG", r._row, s); });
+          appDoc_("SG").forEach(function (r) { if (appStr_(r["Mã giải"]) === g.ma && normalize(appStr_(r["Đội"])).trim() === cuTen) appSua_("SG", r._row, { "Đội": ten }); });
+        }
+      } else appThem_("DG", o);
+    }
+  } finally { l.releaseLock(); }
+  return appGiaiView_(me);
+} };
+
+
+
+
+APP_API.luuTranGiai = { quyen: "admin", run: function (req, me) {
+  var g = appGiaiMap_()[req.maGiai]; if (!g || g.loai !== "Giải ngoài") throw appLoi_("Chọn giải ngoài");
+  appTabTao_("LG");
+  var lich = appLichGiai_(g.ma), cu = req.ma ? lich.filter(function (t) { return t.ma === req.ma; })[0] : null;
+  if (req.ma && !cu) throw appLoi_("Không thấy trận");
+  var l = appKhoa_();
+  try {
+    if (req.xoa) {
+      if (cu) {
+        appDoc_("SG").filter(function (r) { return appStr_(r["Mã trận"]) === cu.ma; }).map(function (r) { return r._row; }).sort(function (a, b) { return b - a; }).forEach(function (r) { appTab_("SG").deleteRow(r); });
+        appTab_("LG").deleteRow(cu.row);
+        if (cu.maApp) { var ta = appDsTran_().filter(function (t) { return t.ma === cu.maApp; })[0]; if (ta && ta.trangThai === "Mở") appSua_("TRAN", ta.row, { "Trạng thái": "Hủy" }); }
+      }
+    } else {
+      var ngay = String(req.ngay || ""), a = String(req.a || "").trim().slice(0, 60), b = String(req.b || "").trim().slice(0, 60);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(ngay)) throw appLoi_("Chọn ngày thi đấu");
+      if (!a || !b || normalize(a) === normalize(b)) throw appLoi_("Chọn 2 đội khác nhau");
+      var gio = /^\d{1,2}:\d{2}$/.test(String(req.gio || "")) ? ("0" + req.gio).slice(-5) : "";
+      var o = { "Mã giải": g.ma, "Vòng": String(req.vong || "").slice(0, 30), "Ngày": ngay, "Giờ": gio, "Sân": String(req.san || "").slice(0, 80), "Đội A": a, "Đội B": b, "Ghi chú": String(req.ghiChu || "").slice(0, 200) };
+      if (cu) appSua_("LG", cu.row, o);
+      else {
+        var n = 1; lich.forEach(function (t) { var x = parseInt(String(t.ma).split("-").pop(), 10); if (x >= n) n = x + 1; });
+        o["Mã trận"] = g.ma + "-" + ("0" + n).slice(-2); o["Trạng thái"] = "Chưa đá";
+        // trận có Ocean City → tạo luôn trận trong app để ae vote, check-in
+        if (appLaDoiMinh_(a) || appLaDoiMinh_(b)) {
+          var gio2 = gio || APP_GIO.bongLan, han = appFmt_(new Date(appParse_(ngay + " " + gio2 + ":00").getTime() - 15 * 60000 - 1000), "HH:mm:ss");
+          var moi = appTaoTran_(ngay, { loai: "Giải ngoài", maGiai: g.ma, doiThu: appLaDoiMinh_(a) ? b : a, gio: gio2, hanCheckin: han, san: o["Sân"], ghiChu: o["Vòng"] });
+          if (moi && moi.ma) o["Mã trận app"] = moi.ma;
+        }
+        appThem_("LG", o);
+      }
+    }
+  } finally { l.releaseLock(); }
+  return appGiaiView_(me);
+} };
+
+
+
+
+APP_API.kqTranGiai = { quyen: "admin", run: function (req, me) {
+  var g = appGiaiMap_()[req.maGiai]; if (!g || g.loai !== "Giải ngoài") throw appLoi_("Chọn giải ngoài");
+  appTabTao_("SG");
+  var t = appLichGiai_(g.ma).filter(function (x) { return x.ma === req.ma; })[0]; if (!t) throw appLoi_("Không thấy trận");
+  var so = function (v) { var s = String(v == null ? "" : v).trim(); if (s === "") return ""; var n = parseInt(s, 10); if (!(n >= 0 && n <= 99)) throw appLoi_("Tỉ số không hợp lệ"); return n; };
+  var ba = so(req.ba), bb = so(req.bb), pa = so(req.pa), pb = so(req.pb);
+  if ((ba === "") !== (bb === "")) throw appLoi_("Nhập đủ tỉ số 2 đội");
+  var sk = (Array.isArray(req.sk) ? req.sk : []).filter(function (e) { return e && String(e.ct || "").trim(); }).slice(0, 60).map(function (e) {
+    var doi = normalize(e.doi) === normalize(t.b) ? t.b : t.a, loai = APP_SK_LOAI.indexOf(e.loai) !== -1 ? e.loai : "Bàn thắng";
+    return { "Mã trận": t.ma, "Mã giải": g.ma, "Đội": doi, "Cầu thủ": String(e.ct).trim().slice(0, 60), "Loại": loai, "Phút": String(e.phut || "").replace(/[^\d+]/g, "").slice(0, 6) };
+  });
+  var l = appKhoa_();
+  try {
+    appSua_("LG", t.row, { "Bàn A": ba, "Bàn B": bb, "Pen A": pa, "Pen B": pb, "Trạng thái": ba === "" ? "Chưa đá" : "Đã đá" });
+    appDoc_("SG").filter(function (r) { return appStr_(r["Mã trận"]) === t.ma; }).map(function (r) { return r._row; }).sort(function (a, b) { return b - a; }).forEach(function (r) { appTab_("SG").deleteRow(r); });
+    sk.forEach(function (e) { appThem_("SG", e); });
+  } finally { l.releaseLock(); }
+  return appGiaiView_(me);
+} };
