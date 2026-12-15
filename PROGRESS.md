@@ -1,13 +1,13 @@
 # TIẾN ĐỘ – APP QUỸ OCEAN CITY FC 2026
 
-_Cập nhật: 04/12/2026_
+_Cập nhật: 15/12/2026_
 
 ## 1. Tổng quan hệ thống
 | Thành phần | Thông tin |
 |---|---|
 | App (PWA) | https://thinhdaohop.github.io/OCFC/ · repo riêng https://github.com/thinhdaohop/ocfc (ELP ở repo `elp-app`, không dùng chung) |
 | File quỹ | Google Sheet "QUỸ OCEAN CITY FC 2026" |
-| Apps Script | Code mới nhất **v25** (gồm v22–v24, chờ anh Thịnh dán + Deploy): https://docs.google.com/document/d/1WLUGTDFbdn_X84-lzPuQ0tdof1mk5g_fz9Vw1I3UWFc/edit |
+| Apps Script | Code mới nhất **v26** (gồm v22–v25, chờ anh Thịnh dán + Deploy): https://docs.google.com/document/d/10Rtf3psOYReyxDPj3N9HOjMuvvz_Vz_wGNeSyWpn6yM/edit |
 | Bot ngân hàng | MacroDroid (nhân bản từ macro ELP) → POST biến động BIDV về /exec |
 | Zalo bot | Đã thêm vào nhóm, có ZALO_CHAT_ID |
 | Màu / logo | Deep Ocean Blue #0A2E52 · Aqua Teal #1CA39E · Ivory #F8F8F1 · logo có chữ (`logo-full.png`) |
@@ -15,6 +15,7 @@ _Cập nhật: 04/12/2026_
 ## 2. Quy định đã cài
 - **Quỹ CLB theo quý:** TV 1,5tr/quý · GK/SV 500k/quý. Quý: T12–T2, T3–T5, T6–T8, T9–T11.
 - **Phí giải Cúp Tứ Hùng YMY Mùa Ấm 2026:** TV 1tr · GK/SV 500k, **đã gồm áo đấu 220k**. Chỉ người có "x" ở cột Đăng ký (PHÍ GIẢI) mới phải đóng.
+- **Quỹ thiện nguyện – ví riêng (v26):** ủng hộ trẻ em vùng cao Yên Minh, Tuyên Quang. ND chuyển khoản (thu hoặc chi) có **"thiện nguyện" / "ủng hộ"** → tab **QUỸ THIỆN NGUYỆN** (cùng cấu trúc QUỸ GIẢI, C4 = số dư), không vào Quỹ CLB / Quỹ giải, xét trước mọi quy tắc khác (kể cả có tên thành viên). "Tài trợ" vẫn là tài trợ CLB. Số dư TK = Quỹ CLB + Quỹ giải + Quỹ thiện nguyện.
 - **Quỹ giải tách riêng (v17):** tab **QUỸ GIẢI** là sổ thu/chi riêng của giải. Số dư tài khoản = Quỹ CLB (T12-THU CHI) + Quỹ giải (QUỸ GIẢI!C4). Quyết toán giải: dư thì hoàn, thiếu thì thu thêm, chia theo tỷ lệ phí (TV 2 phần, GK/SV 1 phần) – cột J, K tab PHÍ GIẢI (tạm tính). Sổ âm = Quỹ CLB ứng trước.
 - **Áo đấu:** 32 bộ × 220k = 7.040.000 (Quỹ CLB trả trước). 23 áo của cầu thủ giải → Quỹ giải hoàn lại Quỹ CLB 5.060.000 (bút toán nội bộ). 9 áo dự phòng + cờ, băng đeo tay, áo bib → Quỹ CLB.
 - **TYPE (tab 2026 cột C, v21):** Player · Stu · **Guest**. Guest = đối tượng tham gia ngắn hạn (thử việc, khách mời, chỉ đá giải): không trạng thái, không đóng quỹ, không điểm danh/vote/check-in; đăng ký giải/giao hữu thì tính phí tại đó. Mức quỹ/phí giải GK lấy từ **Vị trí đá = GK** (HỒ SƠ), không còn GK trong TYPE.
@@ -40,6 +41,8 @@ _Cập nhật: 04/12/2026_
 - [x] 04/12: Thêm 2 TV mới từ form ĐĂNG KÝ: **Nguyễn Đình Dương** (Player, DF, size L, **số 31**) và **Mừng Vũ** (Player, MF, size XL, **số 1**). Chưa đăng ký giải. Đổi số: Nguyễn Mạnh Cường 1 → 20, Nguyễn Tuấn Anh bỏ số 31 (chờ chọn số mới). Phạm Văn Tâm quay lại Active (bỏ ngày rời). **Cả 35 người Active**.
 - [x] 05/12 20:35: **Nguyễn Văn Trường (Trường Béo) CK 220k** từ TK VCB 1054966307 chủ TK NGUYEN VAN HAI – bot (code cũ) nhận nhầm Minh Tiến/Thịnh suy/Đức Tài → ghi tay QUỸ GIẢI "Phí giải" + PHÍ GIẢI (Trường đã đóng 220k/1tr). STK 1054966307 → Nguyễn Văn Trường đã lưu ở STK ĐỐI CHIẾU (đánh dấu xác nhận). **v24**: bỏ đuôi "toi <STK> DAO HOP THINH tai BIDV" khi dò tên (VCB ghi tên chủ TK quỹ ở cuối); bí danh "truong beo".
 - [x] 07/12: **v25 + app ?v=20 (css v15) – Giải ngoài đầy đủ**: mỗi giải ngoài có 👥 DS đăng ký thi đấu (giải GN261205 = `GIAI.maGiai` lấy cột Đăng ký=x tab PHÍ GIẢI, mẫu số `GIAI.tongTV`=32 → 25/32 = 78%), 🛡️ Đội tham dự (tên, logo, bảng – tab ĐỘI GIẢI; Ocean City tự có), 📅 Lịch & kết quả (tab LỊCH GIẢI; trận có Ocean City tự tạo trận trong TRẬN ĐẤU để vote/check-in; nhập tỉ số, luân lưu, sự kiện bàn thắng/kiến tạo/thẻ/xuất sắc – tab SỰ KIỆN GIẢI), 📊 BXH theo bảng (3-1-0; vòng chứa 'kết/tranh hạng' không tính), 📈 Thống kê (Ocean City T-H-B, vua phá lưới, kiến tạo, thẻ, xuất sắc). API: luuDoiGiai, luuTranGiai, kqTranGiai (admin). Việc tiếp: admin nhập tên + logo các đội và lịch thi đấu khi BTC công bố.
+- [x] 15/12: **v26 + app ?v=21 – Ví QUỸ THIỆN NGUYỆN** (tab đã tạo sẵn trên sheet). Bot: thu có "thiện nguyện/ủng hộ" → ghi sổ + Zalo "💚 QUỸ THIỆN NGUYỆN"; chi có từ đó → "Chi thiện nguyện". Chốt sổ ngày có nhóm "Thiện nguyện"; app Tổng quan hiện số dư 💚 Thiện nguyện. T12 chưa có khoản ủng hộ nào bị ghi nhầm vào Quỹ CLB.
+- [ ] Dở dang (bị ngắt 07/12): BXH giải ngoài thêm tiêu chí **fair-play** (sau điểm → HS → BT; thẻ vàng 1, đỏ 3) + nhãn Vô địch/Nhì/Ba/Tư (Cúp Mùa Ấm: 4 đội 1 bảng vòng tròn); **nhập DS đăng ký / lịch từ ảnh, link Drive, Excel, Word** (chuyển đổi qua Drive + OCR rồi cho admin duyệt). Chưa code.
 - [x] 05/12: **v23 – tiền áo đấu là phiếu thu riêng.** ND có "ao"/"quan ao"/"ao dau" (không nhắc quỹ): người đá giải → QUỸ GIẢI khoản "Tiền áo đấu", tính vào Đã đóng giải (áo đã gồm trong phí giải; quyết toán cuối giải chia đều mọi chi phí giải – lệ phí, áo, chi khác – theo suất: TV 1 suất full, SV/GK ½ suất); người không đá giải → Quỹ CLB dòng mới **"Thu tiền áo đấu"** (T12-THU CHI dòng 24), không tính quỹ quý. Tiền quỹ của thành viên mới **chưa gồm** tiền áo.
 - [x] 05/12: **Vũ Tuấn Mạnh CK 220k tiền áo** ("tien quan ao", Viettel Money) – bot nhận nhầm Minh Tiến/Đức Tài (chữ "tien" và "tai" của tiền tố ngân hàng), chưa ghi sổ → ghi tay QUỸ GIẢI + PHÍ GIẢI (Tuấn Mạnh đã đóng 220k/500k). Số dư khớp bot: 2.842.000. **v22** sửa bot: bỏ tiền tố "TKThe…, tai BANK." khi dò tên; "tien, tai, ao, giai, phi, khoan, nhanh" không còn làm bí danh 1 chữ; thêm bí danh "mugvu" cho Mừng Vũ.
 - [x] 04/12: **Mừng Vũ đăng ký giải** (x, phí 1tr chưa đóng) → danh sách giải **25 người**; áo nội bộ 25 × 220k = 5.500.000. Ảnh: Minh Khôi, Đình Dương đã có; Mừng Vũ chưa up.
