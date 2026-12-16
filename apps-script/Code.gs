@@ -6,7 +6,7 @@
  *   Tiền vào: trừ phí giải còn thiếu trước (CHỈ người có "x" ở cột Đăng ký), phần còn lại vào quỹ (đủ quý thì tick, lẻ giữ ở "Quỹ đóng dần").
  *   v17: tiền giải ghi riêng ở tab QUỸ GIẢI (sổ thu/chi riêng), không cộng vào THU CHI / tab 2026. Số dư tài khoản = Quỹ CLB + Quỹ giải.
  *   v24: dò tên bỏ đuôi "toi <STK> DAO HOP THINH tai BIDV" (VCB) – không nhận nhầm chủ TK quỹ; bí danh "truong beo".
- *   v27: thiện nguyện nhận cả viết sai/thiếu dấu ("Thien Nguen", "thien ngyen", "tu thien"); tiền mặt (Nguồn = "Tiền mặt", ô D4) không tính khi đối chiếu số dư ngân hàng.
+ *   v27: thiện nguyện "… cho <tên>" ghi cho người được góp hộ; nhận cả viết sai/thiếu dấu ("Thien Nguen", "thien ngyen", "tu thien"); tiền mặt (Nguồn = "Tiền mặt", ô D4) không tính khi đối chiếu số dư ngân hàng.
  *   v26: QUỸ THIỆN NGUYỆN (ủng hộ trẻ em vùng cao Yên Minh, Tuyên Quang) – ví riêng: ND có "thiện nguyện" / "ủng hộ" (thu hoặc chi) → tab QUỸ THIỆN NGUYỆN, không vào Quỹ CLB / Quỹ giải. Số dư TK = CLB + Giải + Thiện nguyện.
  *   v25: giải ngoài có Đội tham dự (tên, logo, bảng), DS đăng ký thi đấu (lấy cột Đăng ký tab PHÍ GIẢI, 25/32), Lịch – kết quả – sự kiện, BXH, Thống kê (tab ĐỘI GIẢI, LỊCH GIẢI, SỰ KIỆN GIẢI tự tạo).
  *   v23: tiền áo đấu (ND có "ao") là phiếu thu riêng: người đá giải → QUỸ GIẢI "Tiền áo đấu" (gồm trong phí giải); người khác → Quỹ CLB "Thu tiền áo đấu", không tính quỹ.
@@ -549,8 +549,8 @@ function lapKeHoach(tx, ctx) {
   var kw = tuKhoa(tx.content), A = { ticks: [], penalties: [], other: null };
   function fail(msg) { return { ok: false, lines: [msg], actions: null }; }
   if (laThienNguyen_(tx.content)) {   // v26: ủng hộ / thiện nguyện → ví riêng QUỸ THIỆN NGUYỆN (kể cả có tên thành viên)
-    var ai0 = tx.hits.length ? tx.hits.map(function (h) { return h.name; }).join(", ") : tenNgoai_(tx.content);
-    A.thienNguyen = { amount: tx.amount, who: ai0 || "Nhà hảo tâm", member: !!(ai0 && tx.hits.length === 1), nd: noiDungGon(tx) };
+    var ai0 = tx.beneficiary ? tx.beneficiary.name : tx.hits.length ? tx.hits.map(function (h) { return h.name; }).join(", ") : tenNgoai_(tx.content);   // v27: "… cho <tên>" = góp hộ → ghi tên người được góp hộ
+    A.thienNguyen = { amount: tx.amount, who: ai0 || "Nhà hảo tâm", member: !!(ai0 && (tx.beneficiary || tx.hits.length === 1)), nd: noiDungGon(tx) };
     return { ok: true, lines: ["Thiện nguyện: " + (ai0 || "chưa rõ tên") + " ủng hộ " + k(tx.amount) + " → QUỸ THIỆN NGUYỆN"], actions: A };
   }
 
