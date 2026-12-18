@@ -22,8 +22,8 @@ def rows(ds,phi):
     h="";tp=td=0
     for i,(t,l,d) in enumerate(ds,1):
         p=phi(l);c=p-d;tp+=p;td+=d
-        st='<b class="ok">✓ Đủ</b>' if c==0 else (f'<b class="part">Thiếu {f(c)}</b>' if d else f'<b class="no">Thiếu {f(c)}</b>')
-        h+=f'<tr><td>{i}</td><td class="n">{t}</td><td>{l}</td><td class="r">{f(p)}</td><td class="r">{f(d) if d else "–"}</td><td>{st}</td></tr>'
+        st='<b class="ok">✓ Đủ</b>' if c==0 else (f'<b class="part">Thiếu {f(c)}</b>' if d else '<b class="no">Chưa đóng</b>')
+        h+=f'<tr><td>{i}</td><td class="n">{t}</td><td>{l}</td><td class="r">{f(p)}</td><td class="r">{f(d)}</td><td>{st}</td></tr>'
     return h,tp,td
 qh,qp,qd=rows(quy,phiQ); gh,gp,gd=rows(giai,phiG)
 assert len(quy)==35 and len(giai)==25 and qd==8250000 and gd==13940000, (qd,gd)
@@ -92,15 +92,16 @@ b.ok{{color:#11806f}} b.part{{color:#c07a00}} b.no{{color:#c0392b}}
 </div>
 <div class="tn"><span>💚 <b>QUỸ THIỆN NGUYỆN</b> – ủng hộ trẻ em vùng cao Yên Minh, Tuyên Quang (ví riêng)</span><span>Thu <b>1.200.000</b> · Chi <b>1.200.000</b> · Dư <b>0</b> (đã trao hết)</span></div>
 <div class="two" style="margin-top:28px">
-<div class="box"><h2>DANH SÁCH ĐÓNG QUỸ QUÝ T12–T2<small>{len(quy)} thành viên đang sinh hoạt</small></h2><div class="tw"><table><tr><th>#</th><th>Họ và tên</th><th>Loại</th><th class="r">Phải đóng</th><th class="r">Đã đóng</th><th>Tình trạng</th></tr>{qh}
+<div class="box"><h2>DANH SÁCH ĐÓNG QUỸ QUÝ T12–T2<small>{len(quy)} thành viên đang sinh hoạt</small></h2><div class="tw"><table><tr><th>#</th><th>Họ và tên</th><th>Loại</th><th class="r">Mức quỹ</th><th class="r">Đã đóng quỹ</th><th>Tình trạng</th></tr>{qh}
 <tr><td></td><td class="n">TỔNG</td><td></td><td class="r"><b>{f(qp)}</b></td><td class="r"><b>{f(qd)}</b></td><td><b class="no">Thiếu {f(qp-qd)}</b></td></tr></table></div></div>
-<div class="box g"><h2>DANH SÁCH ĐÓNG PHÍ GIẢI<small>{len(giai)} cầu thủ đăng ký thi đấu</small></h2><div class="tw"><table><tr><th>#</th><th>Họ và tên</th><th>Loại</th><th class="r">Phí giải</th><th class="r">Đã đóng</th><th>Tình trạng</th></tr>{gh}
+<div class="box g"><h2>DANH SÁCH ĐÓNG PHÍ GIẢI<small>{len(giai)} cầu thủ đăng ký thi đấu</small></h2><div class="tw"><table><tr><th>#</th><th>Họ và tên</th><th>Loại</th><th class="r">Mức phí giải</th><th class="r">Đã đóng giải</th><th>Tình trạng</th></tr>{gh}
 <tr><td></td><td class="n">TỔNG</td><td></td><td class="r"><b>{f(gp)}</b></td><td class="r"><b>{f(gd)}</b></td><td><b class="no">Thiếu {f(gp-gd)}</b></td></tr></table></div></div>
 </div>
 <div class="ft">• Đã nộp tiền áo 220.000: <b>Khổng Văn Chiến</b> (không đá giải → Quỹ CLB), <b>Trường Anh</b> và <b>Tuấn Mạnh</b> (đá giải → Quỹ giải, trừ vào phí giải).<br>
 • Thủ môn (GK) đóng quỹ quý 500.000 như SV: Nguyễn Văn Quang, Nguyễn Văn Thoại. Lưu Gia Huy đã đóng dần 250.000 quỹ quý.<br>
 • Áo đấu: Quỹ CLB mua 32 bộ; 25 cầu thủ dự giải trả áo trong phí giải → Quỹ giải đã hoàn 5.500.000 cho Quỹ CLB.<br>
 • Khoản có nội dung "thiện nguyện"/"ủng hộ" vào ví thiện nguyện riêng, không tính vào Quỹ CLB và Quỹ giải.<br>
+• Cách ghi khi một người chuyển nhiều lần: 500k đầu (SV/GK) hoặc 1tr đầu (TV) vào <b>phí giải</b>, phần còn lại vào <b>quỹ quý</b>. VD: Gia Huy 750k = 500k phí giải + 250k quỹ.<br>
 • Quét QR trong app, ghi nội dung "QUY" để đóng quỹ CLB, "PHI GIAI" để đóng phí giải.</div>
 </div></body></html>'''
 open('bc.html','w').write(html)
