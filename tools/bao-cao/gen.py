@@ -65,7 +65,7 @@ b.ok{{color:#11806f}} b.part{{color:#c07a00}} b.no{{color:#c0392b}}
 <div class="li"><span>Quỹ TV (4 người × 1.500.000)<em>Trường Sơn, Hợp Thịnh, Đức Thắng, Phú Lâm</em></span><b>6.000.000</b></div>
 <div class="li"><span>Quỹ SV (4 người × 500.000)<em>Trường Tín, Quang Anh, Văn Chiến, Văn Linh</em></span><b>2.000.000</b></div>
 <div class="li"><span>Quỹ đóng dần<em>Gia Huy 250.000</em></span><b>250.000</b></div>
-<div class="li"><span>Tiền áo đấu<em>Văn Chiến (không đá giải) 220.000</em></span><b>220.000</b></div>
+<div class="li"><span>Tiền áo đấu<em>Khổng Văn Chiến (không đá giải) 220.000</em></span><b>220.000</b></div>
 <div class="li"><span>Quỹ giải hoàn tiền áo<em>25 bộ của 25 cầu thủ giải × 220.000</em></span><b>5.500.000</b></div>
 <div class="tot"><span>Tổng thu</span><span>13.970.000</span></div></div>
 <div class="sec"><h3>CHI</h3>
@@ -79,8 +79,8 @@ b.ok{{color:#11806f}} b.part{{color:#c07a00}} b.no{{color:#c0392b}}
 <p class="due">Áo 32 bộ: 7.040.000 − hoàn 5.500.000 (25 cầu thủ giải) − 220.000 (Văn Chiến) → Quỹ CLB chịu 1.320.000 cho 6 bộ dự phòng.<br>Còn phải thu quý T12–T2: <b>{f(qp-qd)}</b> · {sum(1 for x in quy if x[2]<phiQ(x[1]))}/{len(quy)} người chưa đủ</p></div>
 <div class="box g"><h2>② QUỸ GIẢI Cúp Mùa Ấm YMY 2026<small>Phí giải (đã gồm áo 220k) · TV 1.000.000 · GK/SV 500.000 · 25 cầu thủ</small></h2>
 <div class="sec"><h3>THU</h3>
-<div class="li"><span>Phí giải đã đóng<em>{sum(1 for x in giai if x[2]>=phiG(x[1]))} người đủ, 4 người đóng một phần</em></span><b>13.720.000</b></div>
-<div class="li"><span>Tiền áo đấu<em>Văn Trường, Tuấn Mạnh (trừ vào phí giải)</em></span><b>220.000</b></div>
+<div class="li"><span>Phí giải đã đóng<em>{sum(1 for x in giai if x[2]>=phiG(x[1]))} người đủ, 4 người đóng một phần</em></span><b>13.500.000</b></div>
+<div class="li"><span>Tiền áo đấu<em>Trường Anh (Văn Trường) 220.000, Tuấn Mạnh 220.000 – trừ vào phí giải</em></span><b>440.000</b></div>
 <div class="tot"><span>Tổng thu</span><span>13.940.000</span></div></div>
 <div class="sec"><h3>CHI</h3>
 <div class="li"><span>Lệ phí tham dự giải<em>Nộp BTC (03/12)</em></span><b>9.000.000</b></div>
@@ -97,7 +97,7 @@ b.ok{{color:#11806f}} b.part{{color:#c07a00}} b.no{{color:#c0392b}}
 <div class="box g"><h2>DANH SÁCH ĐÓNG PHÍ GIẢI<small>{len(giai)} cầu thủ đăng ký thi đấu</small></h2><div class="tw"><table><tr><th>#</th><th>Họ và tên</th><th>Loại</th><th class="r">Phí giải</th><th class="r">Đã đóng</th><th>Tình trạng</th></tr>{gh}
 <tr><td></td><td class="n">TỔNG</td><td></td><td class="r"><b>{f(gp)}</b></td><td class="r"><b>{f(gd)}</b></td><td><b class="no">Thiếu {f(gp-gd)}</b></td></tr></table></div></div>
 </div>
-<div class="ft">• <b>Khổng Văn Chiến</b> không tham gia giải: 500.000 tính quỹ CLB quý T12–T2, 220.000 tiền áo vào Quỹ CLB.<br>
+<div class="ft">• Đã nộp tiền áo 220.000: <b>Khổng Văn Chiến</b> (không đá giải → Quỹ CLB), <b>Trường Anh</b> và <b>Tuấn Mạnh</b> (đá giải → Quỹ giải, trừ vào phí giải).<br>
 • Thủ môn (GK) đóng quỹ quý 500.000 như SV: Nguyễn Văn Quang, Nguyễn Văn Thoại. Lưu Gia Huy đã đóng dần 250.000 quỹ quý.<br>
 • Áo đấu: Quỹ CLB mua 32 bộ; 25 cầu thủ dự giải trả áo trong phí giải → Quỹ giải đã hoàn 5.500.000 cho Quỹ CLB.<br>
 • Khoản có nội dung "thiện nguyện"/"ủng hộ" vào ví thiện nguyện riêng, không tính vào Quỹ CLB và Quỹ giải.<br>
