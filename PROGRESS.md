@@ -88,3 +88,9 @@ _Cập nhật: 15/12/2026_
 - `tools/bao-cao/gen.py` cập nhật: 35 TV quỹ quý T12–T2, 25 cầu thủ phí giải, 3 ví (CLB 3.563.500 · giải −787.000 · TN 0), số dư TK 2.776.500.
 - Chạy: `python3 tools/bao-cao/gen.py` (ra bc.html ở thư mục hiện tại) → `node tools/bao-cao/shot.js <abs>/bc.html out.png`.
 - 18/12: QUỸ GIẢI!C32 (Văn Trường/Trường Anh 220k) đổi "Phí giải" → "Tiền áo đấu" (theo anh Thịnh). Tiền áo đã nộp: Chiến (Quỹ CLB), Trường Anh + Tuấn Mạnh (Quỹ giải). Phí giải 13.500.000 + áo 440.000.
+
+### 20/12/2026 – v28: tạm tắt tin Zalo không tài chính
+- `guiNhomPhu_()` + cờ `ZALO_CHI_TAI_CHINH = true` (hoặc Script Property `ZALO_CHI_TAI_CHINH`, đặt "khong" để bật lại không cần sửa code).
+- Tắt: mở/nhắc/khóa vote, check-in, chốt điểm danh, hạn chế thi đấu, xử thua 0-3, bốc thăm chia team, đăng ký giải.
+- Vẫn gửi: giao dịch thu/chi, tổng hợp ngày, báo cáo tháng (chữ + ảnh), nhắc quỹ, chi trận, chia tiền thẻ, cảnh báo lỗi bot.
+- Doc v28: 1JGwe8oomo6ZkA4bRTajIl25jTlNdMNtA8tQ7LVBKp4M (chờ anh Thịnh Deploy → New version).

@@ -6,6 +6,7 @@
  *   Tiền vào: trừ phí giải còn thiếu trước (CHỈ người có "x" ở cột Đăng ký), phần còn lại vào quỹ (đủ quý thì tick, lẻ giữ ở "Quỹ đóng dần").
  *   v17: tiền giải ghi riêng ở tab QUỸ GIẢI (sổ thu/chi riêng), không cộng vào THU CHI / tab 2026. Số dư tài khoản = Quỹ CLB + Quỹ giải.
  *   v24: dò tên bỏ đuôi "toi <STK> DAO HOP THINH tai BIDV" (VCB) – không nhận nhầm chủ TK quỹ; bí danh "truong beo".
+ *   v28: TẠM TẮT tin Zalo vote / điểm danh / check-in / chia team / đăng ký giải – chỉ gửi tin tài chính (ZALO_CHI_TAI_CHINH).
  *   v27: thiện nguyện "… cho <tên>" ghi cho người được góp hộ; nhận cả viết sai/thiếu dấu ("Thien Nguen", "thien ngyen", "tu thien"); tiền mặt (Nguồn = "Tiền mặt", ô D4) không tính khi đối chiếu số dư ngân hàng.
  *   v26: QUỸ THIỆN NGUYỆN (ủng hộ trẻ em vùng cao Yên Minh, Tuyên Quang) – ví riêng: ND có "thiện nguyện" / "ủng hộ" (thu hoặc chi) → tab QUỸ THIỆN NGUYỆN, không vào Quỹ CLB / Quỹ giải. Số dư TK = CLB + Giải + Thiện nguyện.
  *   v25: giải ngoài có Đội tham dự (tên, logo, bảng), DS đăng ký thi đấu (lấy cột Đăng ký tab PHÍ GIẢI, 25/32), Lịch – kết quả – sự kiện, BXH, Thống kê (tab ĐỘI GIẢI, LỊCH GIẢI, SỰ KIỆN GIẢI tự tạo).
@@ -2737,6 +2738,26 @@ function guiZalo(tx, plan) {
 
 
 
+/**
+ * v28: TẠM TẮT tin Zalo không thuộc tài chính (vote, nhắc vote, khóa vote, check-in, chốt điểm danh, hạn chế thi đấu,
+ * xử thua, bốc thăm chia team, đăng ký giải). Tin tài chính (giao dịch, tổng hợp ngày, báo cáo tháng, nhắc quỹ,
+ * chi trận, chia tiền thẻ) và cảnh báo lỗi bot vẫn gửi bình thường.
+ * Bật lại: đổi ZALO_CHI_TAI_CHINH = false, hoặc đặt Script Property ZALO_CHI_TAI_CHINH = "khong" (không cần sửa code).
+ */
+var ZALO_CHI_TAI_CHINH = true;
+function chiTaiChinh_() {
+  var p = String(PropertiesService.getScriptProperties().getProperty("ZALO_CHI_TAI_CHINH") || "").trim().toLowerCase();
+  if (p) return !/^(khong|không|no|false|0|tat|tắt)$/.test(p);
+  return ZALO_CHI_TAI_CHINH;
+}
+function guiNhomPhu_(text) {
+  if (chiTaiChinh_()) { Logger.log("[Tạm tắt tin không tài chính] " + String(text).split("\n")[0]); return; }
+  guiZaloToi(PropertiesService.getScriptProperties().getProperty("ZALO_CHAT_ID"), text);
+}
+
+
+
+
 function guiZaloToi(ids, text) {
   String(ids || "").split(",").map(function (x) { return x.trim(); }).filter(String).forEach(function (id) {
     chiaTin_(String(text), 1900).forEach(function (part) {
@@ -3903,7 +3924,7 @@ function appChotTran_(t, nguoi) {
        tom.khac.length ? "📸 Lỗi khác: " + tom.khac.join(", ") : ""],
       appXoay_(soLoi ? CAU_CHOT_DD_CO_LOI : CAU_CHOT_DD_SACH, t.ngay, 3), APP_LINK ? "👉 " + APP_LINK : ""]);
   }
-  try { guiZaloToi(PropertiesService.getScriptProperties().getProperty("ZALO_CHAT_ID"), msg); } catch (x) { Logger.log(x); }
+  try { guiNhomPhu_(msg); } catch (x) { Logger.log(x); }
   if (tom.loiGhi.length) {
     try { MailApp.sendEmail(Session.getEffectiveUser().getEmail(), "🟡 [APP OCFC] Lỗi chưa vào được SAO ĐỎ", tom.loiGhi.join("\n")); } catch (x) {}
   }
@@ -4059,7 +4080,7 @@ function appMoVoteTuan() {
   var coSan = appDsTran_().filter(function (x) { return x.ngay === ngay && x.trangThai !== "Hủy"; }).sort(function (a, b) { return (b.noiBo ? 1 : 0) - (a.noiBo ? 1 : 0); })[0];
   var t = coSan || appTaoTran_(ngay);
   if (t.trangThai !== "Mở") return;
-  guiZaloToi(PropertiesService.getScriptProperties().getProperty("ZALO_CHAT_ID"), tin_("⚽ MỞ VOTE " + appTenTran_(t).toUpperCase() + TN_(), [
+  guiNhomPhu_(tin_("⚽ MỞ VOTE " + appTenTran_(t).toUpperCase() + TN_(), [
     appXoay_(CAU_MO_VOTE, t.ngay),
     [t.ao1 || t.ao2 ? "👕 " + APP_TEAMS[0] + ": áo " + (t.ao1 || "?") + " · " + APP_TEAMS[1] + ": áo " + (t.ao2 || "?") : "",
      "🔒 Khóa vote: 21h thứ 7", APP_THU_NGHIEM ? "🧪 Đang chạy thử: chưa tính phạt" : "💸 Quá giờ chưa vote: 50k"],
@@ -4079,7 +4100,7 @@ function appNhacVote() {
   var chua = appCanVote_(ctx.ds, ctx.hs, t.ngay).filter(function (n) { return !dd[n] || !appStr_(dd[n]["Vote"]); }).map(function (n) { return nick(n, true); });
   if (!chua.length) return;
   var boCau = +appFmt_(new Date(), "H") < 16 ? CAU_NHAC_VOTE_12H : appCauTN_(CAU_NHAC_VOTE_20H);
-  guiZaloToi(PropertiesService.getScriptProperties().getProperty("ZALO_CHAT_ID"), tin_("⏰ NHẮC VOTE " + appTenTran_(t).toUpperCase() + TN_(), [
+  guiNhomPhu_(tin_("⏰ NHẮC VOTE " + appTenTran_(t).toUpperCase() + TN_(), [
     appXoay_(boCau, t.ngay, 1),
     ["🙋 Còn " + chua.length + " ae chưa vote:", chua.join(", ")],
     ["🔒 Khóa vote: 21h tối nay", APP_THU_NGHIEM ? "🧪 Đang chạy thử: chưa tính phạt" : "💸 Quá giờ chưa vote: 50k"],
@@ -4101,7 +4122,7 @@ function appKhoaVote() {
     var tm = t.noiBo ? appTeam_(appStr_((kq.ctx.hs[n] || {})["Team"])) : ""; dem[dem[tm] != null ? tm : ""]++;
   });
   var tong = Object.keys(dem).reduce(function (a, x) { return a + dem[x]; }, 0);
-  guiZaloToi(PropertiesService.getScriptProperties().getProperty("ZALO_CHAT_ID"), tin_("🔒 KHÓA VOTE " + appTenTran_(t).toUpperCase() + TN_(), [
+  guiNhomPhu_(tin_("🔒 KHÓA VOTE " + appTenTran_(t).toUpperCase() + TN_(), [
     ["⚽ Đăng ký đá: " + tong + " ae"].concat((t.noiBo ? APP_TEAMS : []).map(function (tm, i) { var ao = i ? t.ao2 : t.ao1; return "👕 " + tm + (ao ? " (áo " + ao + ")" : "") + ": " + dem[tm] + " ae"; })),
     kq.chua.length ? ["🙈 Chưa vote" + (APP_THU_NGHIEM ? " (chạy thử, chưa phạt):" : ", ghi lỗi 50k:"), kq.chua.map(function (n) { return nick(n, true); }).join(", ")] : "👏 100% ae đã vote!",
     appXoay_(CAU_KHOA_VOTE, t.ngay, 2),
@@ -4818,7 +4839,7 @@ function appTinHanChe_(t) {
 function appBaoHanChe() {
   appNapTeams_();
   var t = appTranHomNay_(); if (!t) return;
-  guiZaloToi(PropertiesService.getScriptProperties().getProperty("ZALO_CHAT_ID"), appTinHanChe_(t));
+  guiNhomPhu_(appTinHanChe_(t));
 }
 function appTinCheckin_(t) {
   var dd = appDd_(t.ma), hs = appHsMap_(), dem = appDemTeam_(), tong = 0;
@@ -4840,7 +4861,7 @@ function appTinCheckin_(t) {
 function appBaoCheckin() {
   appNapTeams_();
   var t = appTranHomNay_(); if (!t) return;
-  guiZaloToi(PropertiesService.getScriptProperties().getProperty("ZALO_CHAT_ID"), appTinCheckin_(t));
+  guiNhomPhu_(appTinCheckin_(t));
 }
 
 
@@ -4862,7 +4883,7 @@ APP_API.xuThua = { quyen: "bcs", run: function (req, me) {
   appLuuKqCu_({ maTran: t.ma, b1: ben === 1 ? 0 : 3, b2: ben === 1 ? 3 : 0,
     ghiChu: "⚖️ Xử thua 0-3: " + vp + " dùng cầu thủ bị hạn chế/cấm" + (lyDo ? " (" + lyDo + ")" : "") }, me);
   try {
-    guiZaloToi(PropertiesService.getScriptProperties().getProperty("ZALO_CHAT_ID"), tin_("⚖️ XỬ THUA 0-3 " + appTenTran_(t).toUpperCase() + TN_(), [
+    guiNhomPhu_(tin_("⚖️ XỬ THUA 0-3 " + appTenTran_(t).toUpperCase() + TN_(), [
       ["🏳️ " + vp + " 0 – 3 " + an, "📌 Lý do: dùng cầu thủ bị hạn chế/cấm" + (lyDo ? " (" + lyDo + ")" : ""), "✍️ Quyết định: " + nick(me.ten, true)],
       chon_(CAU_XU_THUA, t.ma + vp)]));
   } catch (x) { Logger.log(x); }
@@ -5044,7 +5065,7 @@ APP_API.bocTham = { quyen: "admin", run: function (req, me) {
   } finally { l.releaseLock(); }
   try {
     var v = appGiaiView_(me), gg = v.giai.filter(function (x) { return x.ma === g.ma; })[0];
-    guiZaloToi(PropertiesService.getScriptProperties().getProperty("ZALO_CHAT_ID"), tin_("🎲 KẾT QUẢ BỐC THĂM CHIA TEAM · " + g.ten.toUpperCase() + TN_(), [
+    guiNhomPhu_(tin_("🎲 KẾT QUẢ BỐC THĂM CHIA TEAM · " + g.ten.toUpperCase() + TN_(), [
       ["👕 " + g.teams[0] + (g.ao1 ? " (áo " + g.ao1 + ")" : "") + ": " + gg.doiHinh[0].length + " ae", gg.doiHinh[0].join(", ")],
       ["👕 " + g.teams[1] + (g.ao2 ? " (áo " + g.ao2 + ")" : "") + ": " + gg.doiHinh[1].length + " ae", gg.doiHinh[1].join(", ")],
       "🗓️ " + g.soVong + " vòng · từ " + appNgayVN_(g.tu) + " đến " + appNgayVN_(g.den), chon_(CAU_BOC_THAM, g.ma + luc), APP_LINK ? "👉 Chi tiết: " + APP_LINK : ""]));
@@ -5138,7 +5159,7 @@ function appGhiDkGiai_(ten, tt, ghiChu) {
   if (c.con >= 0) sh.getRange(r, c.con + 1).setValue(Math.max(0, phi - x.da));
   if (ghiChu && c.gc >= 0) sh.getRange(r, c.gc + 1).setValue((x.gc ? x.gc + " · " : "") + ghiChu);
 }
-function appBaoNhomDk_(text) { try { guiZaloToi(PropertiesService.getScriptProperties().getProperty("ZALO_CHAT_ID"), text); } catch (e) { Logger.log(e); } }
+function appBaoNhomDk_(text) { try { guiNhomPhu_(text); } catch (e) { Logger.log(e); } }
 
 /** Thành viên: đăng ký / huỷ đăng ký (khi còn chờ duyệt). */
 APP_API.dkGiai = { run: function (req, me) {
