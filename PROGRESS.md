@@ -94,3 +94,9 @@ _Cập nhật: 15/12/2026_
 - Tắt: mở/nhắc/khóa vote, check-in, chốt điểm danh, hạn chế thi đấu, xử thua 0-3, bốc thăm chia team, đăng ký giải.
 - Vẫn gửi: giao dịch thu/chi, tổng hợp ngày, báo cáo tháng (chữ + ảnh), nhắc quỹ, chi trận, chia tiền thẻ, cảnh báo lỗi bot.
 - Doc v28: 1JGwe8oomo6ZkA4bRTajIl25jTlNdMNtA8tQ7LVBKp4M (chờ anh Thịnh Deploy → New version).
+
+### 20/12/2026 – v29: hoàn ứng liên hoan
+- Bill liên hoan 2.759k (quỹ đã chi tạm ứng, nằm trong T12 L19 = 4.359.000). Chia: 6 người × 360k (Thoại, Thịnh, Linh, Thắng, Toàn, Nguyễn Đức Anh số 5), 3 người × 180k (Anh Quân, Hoàng Quân, Tín), Quang 59k.
+- Ghi vào T12-PHẢI THU dòng 7–16 (cột D số còn phải hoàn, L "Tạm ứng (t.ư) liên hoan…"), tổng 2.759.000.
+- Code v29: CK có "lien hoan" → kw hoanung → Khoản thu khác (diễn giải "… hoàn ứng liên hoan"), trừ dần cột D PHẢI THU; tin Zalo "🍻 HOÀN ỨNG LIÊN HOAN". Doc v29: 1IZa-k_LKMyFV0oSZIjojp7_BEuppGTSc-oHRncawJAQ (chờ deploy, thay v28).
+- Cần xác nhận: "Đức Anh" trong danh sách liên hoan = Nguyễn Đức Anh số 5 (giả định).

@@ -6,6 +6,7 @@
  *   Tiền vào: trừ phí giải còn thiếu trước (CHỈ người có "x" ở cột Đăng ký), phần còn lại vào quỹ (đủ quý thì tick, lẻ giữ ở "Quỹ đóng dần").
  *   v17: tiền giải ghi riêng ở tab QUỸ GIẢI (sổ thu/chi riêng), không cộng vào THU CHI / tab 2026. Số dư tài khoản = Quỹ CLB + Quỹ giải.
  *   v24: dò tên bỏ đuôi "toi <STK> DAO HOP THINH tai BIDV" (VCB) – không nhận nhầm chủ TK quỹ; bí danh "truong beo".
+ *   v29: CK có "liên hoan" → Thu hoàn ứng liên hoan (trừ khoản tạm ứng trên tab PHẢI THU tháng, ghi vào Khoản thu khác).
  *   v28: TẠM TẮT tin Zalo vote / điểm danh / check-in / chia team / đăng ký giải – chỉ gửi tin tài chính (ZALO_CHI_TAI_CHINH).
  *   v27: thiện nguyện "… cho <tên>" ghi cho người được góp hộ; nhận cả viết sai/thiếu dấu ("Thien Nguen", "thien ngyen", "tu thien"); tiền mặt (Nguồn = "Tiền mặt", ô D4) không tính khi đối chiếu số dư ngân hàng.
  *   v26: QUỸ THIỆN NGUYỆN (ủng hộ trẻ em vùng cao Yên Minh, Tuyên Quang) – ví riêng: ND có "thiện nguyện" / "ủng hộ" (thu hoặc chi) → tab QUỸ THIỆN NGUYỆN, không vào Quỹ CLB / Quỹ giải. Số dư TK = CLB + Giải + Thiện nguyện.
@@ -505,6 +506,7 @@ function tuKhoa(content) {
   function has(w) { return t.indexOf(" " + w + " ") !== -1; }
   if (has("the doi") || has("phat the doi") || has("the team")) return "theDoi";
   if (has("hoan ung") || has("tra ung") || has("tam ung") || has("hoan t u") || has("tra t u")) return "hoanung";
+  if (has("lien hoan") || has("lienhoan") || has("lien hoang")) return "hoanung";   // v29: CK có "liên hoan" = hoàn ứng liên hoan (quỹ đã chi tạm ứng bill)
   if (has("lai tien gui") || has("tra lai") || has("thanh toan lai") || has("interest")) return "lai";
   if (has("tai tro") || has("taitro") || has("sponsor") || has("ung ho")) return "taitro";
   if (has("phat") || has("the") || has("sao do") || has("loi") || has("vi pham")) return "phat";
@@ -575,8 +577,8 @@ function lapKeHoach(tx, ctx) {
     var nu = tx.hits[0].name, pu = ctx.people[nu], tu = pu && pu.tamUng;
     if (!tu || !tu.amount) return fail(tenNgan(nu) + " chuyển " + vnd(tx.amount) + " ghi hoàn ứng nhưng PHẢI THU không có khoản tạm ứng của " + tenNgan(nu) + " – thủ quỹ kiểm tra");
     if (tx.amount > tu.amount) return fail(tenNgan(nu) + " hoàn ứng " + vnd(tx.amount) + " > số còn tạm ứng " + vnd(tu.amount) + " – thủ quỹ kiểm tra");
-    A.hoanUng = { name: nu, amount: tx.amount, con: tu.amount - tx.amount, row: tu.row, col: tu.col, ndCol: tu.ndCol };
-    return { ok: true, lines: ["Hoàn tạm ứng: " + tenNgan(nu) + " " + k(tx.amount) + (A.hoanUng.con ? ", còn " + k(A.hoanUng.con) : ", đã hoàn đủ")], actions: A };
+    A.hoanUng = { name: nu, amount: tx.amount, con: tu.amount - tx.amount, row: tu.row, col: tu.col, ndCol: tu.ndCol, lienHoan: / lien ?hoang? /.test(normalize(tx.content)) };
+    return { ok: true, lines: [(A.hoanUng.lienHoan ? "Thu hoàn ứng liên hoan: " : "Hoàn tạm ứng: ") + tenNgan(nu) + " " + k(tx.amount) + (A.hoanUng.con ? ", còn " + k(A.hoanUng.con) : ", đã hoàn đủ")], actions: A };
   }
   if (kw === "taitro") {   // ủng hộ / tài trợ có tên người chuyển → tự ghi "Nhận tài trợ"
     var ai = tx.hits.length === 1 ? tx.hits[0].name : (tx.hits.length ? "" : tenNgoai_(tx.content));
@@ -927,11 +929,11 @@ function thucHien(ss, plan, ctx) {
   if (A.hoanUng) {
     var H = A.hoanUng, ptS = tabThang(ss, ctx.curMonth, "PHẢI THU");
     if (!tc) { plan.ok = false; plan.lines.push("Không thấy tab THU CHI tháng – thủ quỹ ghi tay"); }
-    else { congO(tc, tcV, "Khoản thu khác", H.amount, plan, 3); themDienGiai(tc, tcV, "Khoản thu khác", tenNgan(H.name) + " hoàn tạm ứng (" + k(H.amount) + ")"); }
+    else { congO(tc, tcV, "Khoản thu khác", H.amount, plan, 3); themDienGiai(tc, tcV, "Khoản thu khác", tenNgan(H.name) + (H.lienHoan ? " hoàn ứng liên hoan (" : " hoàn tạm ứng (") + k(H.amount) + ")"); }
     cong2026_(roster, "THU KHÁC", ctx.curMonth, H.amount, plan);
     if (ptS) {
       ptS.getRange(H.row, H.col).setValue(H.con);
-      if (!H.con) ptS.getRange(H.row, H.ndCol).setValue("Tạm ứng (t.ư) – đã hoàn đủ");
+      if (!H.con) ptS.getRange(H.row, H.ndCol).setValue(H.lienHoan ? "Tạm ứng (t.ư) liên hoan – đã hoàn đủ" : "Tạm ứng (t.ư) – đã hoàn đủ");
     }
   }
 
@@ -1663,6 +1665,7 @@ var CAU_HOAN_UNG = [
 ];
 function mauHoanUng(tx, plan) {
   var H = plan.actions.hoanUng;
+  if (H.lienHoan) return tin_("🍻 HOÀN ỨNG LIÊN HOAN +" + K_(H.amount), [nick(H.name) + " đã hoàn ứng liên hoan " + k(H.amount) + (H.con ? " (còn " + k(H.con) + ")" : ", xong phần mình ✅"), dongQuy_(tx.balance)]);
   return tin_("🤝 HOÀN TẠM ỨNG +" + K_(H.amount), [dien_(chon_(CAU_HOAN_UNG, tx.key), { N: nick(H.name), A: k(H.amount), C: H.con ? " (còn " + k(H.con) + ")" : ", hết nợ" }), dongQuy_(tx.balance)]);
 }
 
