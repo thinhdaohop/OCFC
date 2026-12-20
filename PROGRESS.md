@@ -99,4 +99,4 @@ _Cập nhật: 15/12/2026_
 - Bill liên hoan 2.759k (quỹ đã chi tạm ứng, nằm trong T12 L19 = 4.359.000). Chia: 6 người × 360k (Thoại, Thịnh, Linh, Thắng, Toàn, Nguyễn Đức Anh số 5), 3 người × 180k (Anh Quân, Hoàng Quân, Tín), Quang 59k.
 - Ghi vào T12-PHẢI THU dòng 7–16 (cột D số còn phải hoàn, L "Tạm ứng (t.ư) liên hoan…"), tổng 2.759.000.
 - Code v29: CK có "lien hoan" → kw hoanung → Khoản thu khác (diễn giải "… hoàn ứng liên hoan"), trừ dần cột D PHẢI THU; tin Zalo "🍻 HOÀN ỨNG LIÊN HOAN". Doc v29: 1IZa-k_LKMyFV0oSZIjojp7_BEuppGTSc-oHRncawJAQ (chờ deploy, thay v28).
-- Cần xác nhận: "Đức Anh" trong danh sách liên hoan = Nguyễn Đức Anh số 5 (giả định).
+- Đã xác nhận: "Đức Anh" trong danh sách liên hoan = Nguyễn Đức Anh số 5.
