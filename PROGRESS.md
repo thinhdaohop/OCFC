@@ -103,3 +103,5 @@ _Cập nhật: 15/12/2026_
 - 25/12: 5 khoản sau Quang 59k bot ghi nhầm "quỹ đóng dần" (Quang 59k, Đức Anh 360k, Linh 180k, Thắng 360k, Thoại 360k) → chuyển sang T12 E25 Khoản thu khác (hoàn ứng liên hoan); E23 còn Gia Huy 250k; PHÍ GIẢI cột F của 5 người về 0; PHẢI THU cập nhật. Đã hoàn 1.859k / 2.759k.
 - Còn chưa hoàn: Toàn 360k, Linh 180k (mới đóng 180k/360k), Anh Quân 180k, Tín 180k = 900k.
 - Chờ anh Thịnh: Tuấn Mạnh CK 180k ngày 21/12 ("Tuan Manh chuyen khoan nhanh qua Zalo") bot ghi phí giải (còn thiếu 100k) – có phải đóng liên hoan hộ ai không?
+- 25/12 (2): Tuấn Mạnh 180k 21/12 = đóng liên hoan hộ Linh (anh Thịnh xác nhận) → xoá dòng QUỸ GIẢI 33, PHÍ GIẢI D25 400k→220k, T12 E25 = 2.039.000, 2026!S83 = 8.569.000, PHẢI THU Linh = 0.
+- Anh Thịnh nói Toàn đã đóng, và 1 trong 2 (Anh Quân/Tín) đã đóng, nhưng sổ + email bot không có giao dịch nào → chờ số dư BIDV / ảnh CK. Sổ hiện 2.056.500 (nếu có 2 khoản thì BIDV phải là 2.596.500).
