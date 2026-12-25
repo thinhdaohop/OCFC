@@ -100,3 +100,6 @@ _Cập nhật: 15/12/2026_
 - Ghi vào T12-PHẢI THU dòng 7–16 (cột D số còn phải hoàn, L "Tạm ứng (t.ư) liên hoan…"), tổng 2.759.000.
 - Code v29: CK có "lien hoan" → kw hoanung → Khoản thu khác (diễn giải "… hoàn ứng liên hoan"), trừ dần cột D PHẢI THU; tin Zalo "🍻 HOÀN ỨNG LIÊN HOAN". Doc v29: 1IZa-k_LKMyFV0oSZIjojp7_BEuppGTSc-oHRncawJAQ (chờ deploy, thay v28).
 - Đã xác nhận: "Đức Anh" trong danh sách liên hoan = Nguyễn Đức Anh số 5.
+- 25/12: 5 khoản sau Quang 59k bot ghi nhầm "quỹ đóng dần" (Quang 59k, Đức Anh 360k, Linh 180k, Thắng 360k, Thoại 360k) → chuyển sang T12 E25 Khoản thu khác (hoàn ứng liên hoan); E23 còn Gia Huy 250k; PHÍ GIẢI cột F của 5 người về 0; PHẢI THU cập nhật. Đã hoàn 1.859k / 2.759k.
+- Còn chưa hoàn: Toàn 360k, Linh 180k (mới đóng 180k/360k), Anh Quân 180k, Tín 180k = 900k.
+- Chờ anh Thịnh: Tuấn Mạnh CK 180k ngày 21/12 ("Tuan Manh chuyen khoan nhanh qua Zalo") bot ghi phí giải (còn thiếu 100k) – có phải đóng liên hoan hộ ai không?
