@@ -105,3 +105,6 @@ _Cập nhật: 15/12/2026_
 - Chờ anh Thịnh: Tuấn Mạnh CK 180k ngày 21/12 ("Tuan Manh chuyen khoan nhanh qua Zalo") bot ghi phí giải (còn thiếu 100k) – có phải đóng liên hoan hộ ai không?
 - 25/12 (2): Tuấn Mạnh 180k 21/12 = đóng liên hoan hộ Linh (anh Thịnh xác nhận) → xoá dòng QUỸ GIẢI 33, PHÍ GIẢI D25 400k→220k, T12 E25 = 2.039.000, 2026!S83 = 8.569.000, PHẢI THU Linh = 0.
 - Anh Thịnh nói Toàn đã đóng, và 1 trong 2 (Anh Quân/Tín) đã đóng, nhưng sổ + email bot không có giao dịch nào → chờ số dư BIDV / ảnh CK. Sổ hiện 2.056.500 (nếu có 2 khoản thì BIDV phải là 2.596.500).
+- 25/12 (3): sao kê BIDV 24/11–25/12: Toàn CK 360k 21/12 14:58 ("NGUYEN NHU TOAN chuyen tien") bot KHÔNG ghi (không có email cảnh báo) → ghi tay vào T12 E25 (2.399.000), 2026!S83 8.929.000, PHẢI THU Toàn = 0. Sổ = BIDV = 2.416.500 ✓.
+- Liên hoan còn: Anh Quân 180k, Tín 180k – sao kê chưa có khoản nào của 2 người.
+- Cần xem vì sao bot bỏ sót khoản của Toàn 21/12 (log Apps Script).
