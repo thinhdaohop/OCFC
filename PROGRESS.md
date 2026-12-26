@@ -108,3 +108,11 @@ _Cập nhật: 15/12/2026_
 - 25/12 (3): sao kê BIDV 24/11–25/12: Toàn CK 360k 21/12 14:58 ("NGUYEN NHU TOAN chuyen tien") bot KHÔNG ghi (không có email cảnh báo) → ghi tay vào T12 E25 (2.399.000), 2026!S83 8.929.000, PHẢI THU Toàn = 0. Sổ = BIDV = 2.416.500 ✓.
 - Liên hoan còn: Anh Quân 180k, Tín 180k – sao kê chưa có khoản nào của 2 người.
 - Cần xem vì sao bot bỏ sót khoản của Toàn 21/12 (log Apps Script).
+
+### 26/12/2026 – Quyết toán Quỹ giải Cúp Mùa Ấm YMY 2026
+- BTC (EOL) hoàn 4.757.250 lúc 11:32 26/12 ("EOL ck tien hoan tra sau giai", bot không nhận diện, chỉ email) → ghi tay QUỸ GIẢI dòng 34, khoản mục "Hoàn trả lệ phí giải". Sổ = BIDV 7.173.750 ✓.
+- Chi phí giải = 9.000.000 + 227.000 − 4.757.250 = 4.469.750; 19,5 suất (14 TV × 1 + 11 GK/SV × 0,5) → 1 suất 229.000, ½ suất 115.000 (làm tròn nghìn, dư 1.250). Áo 220k tính riêng.
+- PHÍ GIẢI cột I (áo), J (phần chi giải – công thức theo QUỸ GIẢI), K (quyết toán = D − I − J). Hoàn 18 người 5.546.000; thu thêm 1.577.000 (Văn Trường 229k, Xuân Vũ 449k, Sáp 449k, Tuấn Mạnh 115k, Minh Khôi 335k).
+- BÁO CÁO 2 QUỸ D29:E31 đổi sang quyết toán. Ảnh: `tools/bao-cao/quyet_toan_giai.py`.
+- Sửa PHÍ GIẢI F33 (Thoại) 360k → 0 (sót lần trước).
+- Khi chuyển hoàn: ghi QUỸ GIẢI loại Chi, khoản mục "Hoàn tiền quyết toán" (không làm đổi cột J).
