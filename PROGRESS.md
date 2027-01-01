@@ -124,3 +124,4 @@ _Cập nhật: 15/12/2026_
   - 2026!S83 = 14.505.286. Tổng sổ 7.204.036 (= BIDV 7.173.750 + 30k + lãi 286).
 - Ảnh quyết toán bản gửi nhóm 31/12: tools/bao-cao/quyet_toan_giai.py (cột Quyết toán: → Quỹ đóng dần / Cấn trừ liên hoan / Còn phải đóng).
 - 31/12: ảnh báo cáo Quỹ CLB sau quyết toán: tools/bao-cao/bao_cao_clb.py (thu 21.945.286, chi 13.165.500, dư 8.779.786; quý T12–T2: 8 đủ, 27 chưa đủ, còn thiếu 27.568.000 sau trừ quỹ đóng dần).
+- 31/12: Nguyễn Văn Thoại rời CLB (2026!D49 = Left). 165k quỹ đóng dần của Thoại chuyển cho Nguyễn Đức Thắng: PHÍ GIẢI F23 = 716k, F33 = 0. Sĩ số: 34 đang sinh hoạt, 1 rời đội.
