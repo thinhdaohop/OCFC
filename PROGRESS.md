@@ -75,7 +75,7 @@ _Cập nhật: 15/12/2026_
 | 3 | Minh Khôi đăng nhập app, đặt PIN, up ảnh rõ mặt, đóng 500k phí giải | Minh Khôi |
 | 4 | Poster cho Minh Khôi, Đình Dương (đã có ảnh), Mừng Vũ (chờ ảnh) | Claude |
 | 6 | Duyệt đề xuất 3 nhánh (`docs/DE-XUAT-3-NHANH.md`), trả lời 4 câu hỏi cuối file | Thịnh |
-| 7 | Nguyễn Tuấn Anh và Phạm Văn Tâm chọn số áo | Thịnh |
+| 7 | ~~Nguyễn Tuấn Anh và Phạm Văn Tâm chọn số áo~~ (đã rời danh sách 31/12) | Thịnh |
 | 5 | Ghi khoản 10k chuyển thử macro vào "Khoản thu khác" (nếu muốn) | Thịnh |
 
 ## 5. Lưu ý vận hành
@@ -126,3 +126,4 @@ _Cập nhật: 15/12/2026_
 - 31/12: ảnh báo cáo Quỹ CLB sau quyết toán: tools/bao-cao/bao_cao_clb.py (thu 21.945.286, chi 13.165.500, dư 8.779.786; quý T12–T2: 8 đủ, 27 chưa đủ, còn thiếu 27.568.000 sau trừ quỹ đóng dần).
 - 31/12: Nguyễn Văn Thoại rời CLB (2026!D49 = Left). 165k quỹ đóng dần của Thoại chuyển cho Nguyễn Đức Thắng: PHÍ GIẢI F23 = 716k, F33 = 0. Sĩ số: 34 đang sinh hoạt, 1 rời đội.
 - 31/12: 6 áo dự phòng – Vinh nhận số 13 → T12-PHẢI THU dòng 17: 220k (ghi dạng 'Tạm ứng (t.ư) áo đấu' để app/nhắc nợ hiện). Khi Vinh CK: bot ghi 'Thu tiền áo đấu' Quỹ CLB, cần tay đặt D17 = 0. Chờ anh Thịnh gửi 5 số áo dự phòng còn lại để tính phải thu cho người trùng số (kể cả chưa nhận áo).
+- 31/12: xoá Nguyễn Tuấn Anh, Phạm Văn Tâm, Nguyễn Văn Thoại khỏi tab 2026 và HỒ SƠ; xoá Tuấn Anh, Tâm khỏi PHÍ GIẢI và T12-SAO ĐỎ. Thoại vẫn giữ ở PHÍ GIẢI vì nằm trong quyết toán giải (19,5 suất), và ở T12-PHẢI THU (liên hoan đã hoàn đủ). Sĩ số còn 32. Việc 'chọn số áo cho Tuấn Anh, Tâm' không còn cần.
