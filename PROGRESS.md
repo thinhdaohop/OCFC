@@ -125,3 +125,4 @@ _Cập nhật: 15/12/2026_
 - Ảnh quyết toán bản gửi nhóm 31/12: tools/bao-cao/quyet_toan_giai.py (cột Quyết toán: → Quỹ đóng dần / Cấn trừ liên hoan / Còn phải đóng).
 - 31/12: ảnh báo cáo Quỹ CLB sau quyết toán: tools/bao-cao/bao_cao_clb.py (thu 21.945.286, chi 13.165.500, dư 8.779.786; quý T12–T2: 8 đủ, 27 chưa đủ, còn thiếu 27.568.000 sau trừ quỹ đóng dần).
 - 31/12: Nguyễn Văn Thoại rời CLB (2026!D49 = Left). 165k quỹ đóng dần của Thoại chuyển cho Nguyễn Đức Thắng: PHÍ GIẢI F23 = 716k, F33 = 0. Sĩ số: 34 đang sinh hoạt, 1 rời đội.
+- 31/12: 6 áo dự phòng – Vinh nhận số 13 → T12-PHẢI THU dòng 17: 220k (ghi dạng 'Tạm ứng (t.ư) áo đấu' để app/nhắc nợ hiện). Khi Vinh CK: bot ghi 'Thu tiền áo đấu' Quỹ CLB, cần tay đặt D17 = 0. Chờ anh Thịnh gửi 5 số áo dự phòng còn lại để tính phải thu cho người trùng số (kể cả chưa nhận áo).
