@@ -11,10 +11,16 @@ quy = [("Đặng Trường Sơn","TV",1500000,551000),("Đào Hợp Thịnh","TV
 ("Nguyễn Xuân Trường","TV",0,51000),("Hùng Khánh","TV",0,51000),("Nguyễn Như Toàn","TV",0,51000),("Mừng Vũ","TV",0,51000),
 ("Đức Anh","TV",0,0),("Phạm Minh Tiến","TV",0,0),("Lưu Xuân Vũ","TV",0,0),("Nguyễn Văn Trường","TV",0,0),("Nguyễn Mạnh Cường","TV",0,0),("Phạm Văn Tùng","TV",0,0),
 ("Dương Việt Bắc","TV",0,0),("Nguyễn Hồng Vinh","TV",0,0),("Lê Văn Sáp","TV",0,0),("Phạm Đức Ninh","SV",0,0),("Lê Anh Quân","SV",0,0),("Vũ Tuấn Mạnh","SV",0,0),("Đỗ Việt Minh Khôi","SV",0,0)]
-rows = ""; tq = tdd = 0; co = 0
+# phải thu: phí giải còn thiếu (về Quỹ giải) + tiền áo dự phòng (về Quỹ CLB)
+PT = {"Lưu Xuân Vũ": (449000, "phí giải"), "Lê Văn Sáp": (449000, "phí giải"), "Nguyễn Văn Trường": (229000, "phí giải"),
+      "Vũ Tuấn Mạnh": (115000, "phí giải"), "Đỗ Việt Minh Khôi": (335000, "phí giải"), "Nguyễn Hồng Vinh": (220000, "áo số 13")}
+rows = ""; tq = tdd = tpt = 0; co = 0
 for i, (t, l, q, dd) in enumerate(quy, 1):
-    tq += q; tdd += dd; co += 1 if q + dd else 0
-    rows += f'<tr><td>{i}</td><td class="n">{t}</td><td>{l}</td><td class="r">{f(q) if q else "–"}</td><td class="r">{f(dd) if dd else "–"}</td><td class="r"><b class="ok">{f(q+dd)}</b></td></tr>' if q + dd else f'<tr><td>{i}</td><td class="n">{t}</td><td>{l}</td><td class="r">–</td><td class="r">–</td><td class="r">0</td></tr>'
+    pt, lydo = PT.get(t, (0, "")); tq += q; tdd += dd; tpt += pt; co += 1 if q + dd else 0
+    net = q + dd - pt
+    cnet = f'<b class="ok">+{f(net)}</b>' if net > 0 else (f'<b class="no">−{f(-net)}</b>' if net < 0 else "0")
+    cpt = f'<b class="no">{f(pt)}</b> <small>{lydo}</small>' if pt else "–"
+    rows += f'<tr><td>{i}</td><td class="n">{t}</td><td>{l}</td><td class="r">{f(q) if q else "–"}</td><td class="r">{f(dd) if dd else "–"}</td><td class="r">{cpt}</td><td class="r">{cnet}</td></tr>'
 THU = [("Quỹ CLB đã đóng (8 người)", "TV 4 × 1.500.000: Trường Sơn, Hợp Thịnh, Đức Thắng, Phú Lâm · SV 4 × 500.000: Trường Tín, Quang Anh, Văn Chiến, Văn Linh", 8000000),
        ("Quỹ đóng dần (tiền thừa để cho quý sau)", "Gia Huy 250.000 + tiền thừa phí giải chuyển sang 5.216.000 (31/12)", 5466000),
        ("Quỹ giải hoàn tiền áo", "25 cầu thủ giải × 220.000", 5500000),
@@ -53,19 +59,19 @@ td{{white-space:nowrap;padding:8px 8px;border-bottom:1px solid #e3e8ed}} td.n{{f
 .ft{{margin-top:24px;font-size:18px;color:#3b5875;line-height:1.6;border-top:2px solid #cfd8e0;padding-top:14px}}
 </style></head><body><div class="p">
 <div class="hd"><img src="data:image/png;base64,{logo}"><div><h1>BÁO CÁO THU CHI <i>QUỸ CLB</i></h1><p>Ocean City FC · Cập nhật 31/12/2026 sau quyết toán giải · Quỹ CLB chưa bắt đầu tính theo quý</p></div></div>
-<div class="tk"><div class="k"><span>TỔNG THU</span><b>{f(TT)}</b></div><div class="k"><span>TỔNG CHI</span><b>{f(TC)}</b></div><div class="k t"><span>DƯ QUỸ CLB</span><b>{f(CLB)}</b></div></div>
+<div class="tk" style="grid-template-columns:repeat(4,1fr)"><div class="k"><span>TỔNG THU</span><b>{f(TT)}</b></div><div class="k"><span>TỔNG CHI</span><b>{f(TC)}</b></div><div class="k t"><span>DƯ QUỸ CLB</span><b>{f(CLB)}</b></div><div class="k" style="background:#c0392b"><span>CÒN PHẢI THU</span><b>{f(tpt)}</b></div></div>
 <p class="note">Tài khoản BIDV {f(CLB+GIAI)} = Quỹ CLB {f(CLB)} + Quỹ giải −{f(-GIAI)} (Quỹ CLB đang ứng trước cho giải, chờ 5 cầu thủ đóng nốt 1.577.000) + Quỹ thiện nguyện 0.</p>
 <div class="two">
 <div class="box g"><h2>THU<small>Tháng 12/2026</small></h2><div class="sec">{li(THU)}<div class="tot"><span>Tổng thu</span><span>{f(TT)}</span></div></div></div>
 <div class="box"><h2>CHI<small>Tháng 12/2026</small></h2><div class="sec">{li(CHI)}<div class="tot"><span>Tổng chi</span><span>{f(TC)}</span></div></div></div>
 </div>
-<div class="box" style="margin-top:28px"><h2>TIỀN CỦA TỪNG THÀNH VIÊN TRONG QUỸ CLB<small>32 thành viên · {co} người đã có tiền trong quỹ · toàn bộ để cho quý sau</small></h2><div class="tw"><table>
-<tr><th>#</th><th>Họ và tên</th><th>Loại</th><th class="r">Đã đóng quỹ</th><th class="r">Tiền thừa phí giải</th><th class="r">Tổng để cho quý sau</th></tr>{rows}
-<tr><td></td><td class="n">TỔNG</td><td></td><td class="r"><b>{f(tq)}</b></td><td class="r"><b>{f(tdd)}</b></td><td class="r"><b class="ok">{f(tq+tdd)}</b></td></tr></table></div></div>
+<div class="box" style="margin-top:28px"><h2>TIỀN CỦA TỪNG THÀNH VIÊN TRONG QUỸ CLB<small>32 thành viên · {co} người có tiền để cho quý sau ({f(tq+tdd)}) · 6 người còn phải thu ({f(tpt)})</small></h2><div class="tw"><table>
+<tr><th>#</th><th>Họ và tên</th><th>Loại</th><th class="r">Đã đóng quỹ</th><th class="r">Tiền thừa phí giải</th><th class="r">Phải thu</th><th class="r">Số dư (+ để quý sau / − phải nộp)</th></tr>{rows}
+<tr><td></td><td class="n">TỔNG</td><td></td><td class="r"><b>{f(tq)}</b></td><td class="r"><b>{f(tdd)}</b></td><td class="r"><b class="no">{f(tpt)}</b></td><td class="r"><b class="ok">+{f(tq+tdd)}</b> · <b class="no">−{f(tpt)}</b></td></tr></table></div></div>
 <div class="ft">• Quỹ CLB <b>chưa bắt đầu tính theo quý</b>. Tiền đã đóng và tiền thừa phí giải được giữ lại để cho quý sau; khi CLB sinh hoạt đều đặn (dự kiến sau Tết) sẽ thông báo quý bắt đầu và mức đóng.<br>
 • Tiền thừa phí giải Cúp Mùa Ấm chuyển sang Quỹ CLB ngày 31/12 (Gia Huy gồm cả 250.000 đóng trước). Thắng gồm 165.000 của Văn Thoại (rời CLB) chuyển sang.<br>
-• Tiền liên hoan (bill 2.759.000) quỹ đã tạm ứng và đã thu lại đủ.<br>
+• Phải thu: phí giải còn thiếu của Xuân Vũ, Sáp, Văn Trường, Tuấn Mạnh, Minh Khôi = 1.577.000 (CK ghi "PHI GIAI") + áo số 13 của Hồng Vinh 220.000.<br>• Tiền liên hoan (bill 2.759.000) quỹ đã tạm ứng và đã thu lại đủ.<br>
 • Áo đấu 32 bộ: 25 bộ Quỹ giải đã trả, Văn Chiến tự trả 1 bộ, Hồng Vinh nhận số 13 (phải nộp 220.000); các bộ dự phòng còn lại sẽ thu của người trùng số.</div>
 </div></body></html>'''
 open('clb.html', 'w').write(html)
-print(co, tq+tdd)
+print(co, tq+tdd, tpt)
