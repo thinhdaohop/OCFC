@@ -82,14 +82,14 @@ td{{white-space:nowrap;padding:8px 8px;border-bottom:1px solid #e3e8ed}} td.n{{f
 <b>Mỗi người phải chịu</b> = áo 220.000 + phần chi giải.<br>
 · TV: 220.000 + {f(int(S1))} = <b>{f(int(S1+AO))}</b><br>
 · GK/SV: 220.000 + {f(int(S05))} = <b>{f(int(S05+AO))}</b><br>
-<b>Quyết toán</b> = đã đóng − phải chịu.<br>· Thừa → chuyển thành <b>quỹ đóng dần</b> ở Quỹ CLB (đủ mức quý bot tự tick).<br>· Thiếu → <b>còn phải đóng</b>, CK ghi "PHI GIAI".<br>
+<b>Quyết toán</b> = đã đóng − phải chịu.<br>· Thừa → chuyển thành <b>quỹ đóng dần</b> ở Quỹ CLB (tiền thừa để cho quý sau).<br>· Thiếu → <b>còn phải đóng</b>, CK ghi "PHI GIAI".<br>
 Làm tròn đến nghìn đồng; phần lẻ {f(int(thu_giai-chi_giai))}đ để lại quỹ.</div></div>
 </div>
 <div class="box" style="margin-top:28px"><h2>QUYẾT TOÁN TỪNG CẦU THỦ<small>25 cầu thủ đăng ký thi đấu</small></h2><div class="tw"><table>
 <tr><th>#</th><th>Họ và tên</th><th>Loại</th><th>Suất</th><th class="r">Đã đóng</th><th class="r">Áo đấu</th><th class="r">Phần chi giải</th><th class="r">Phải chịu</th><th class="r">Quyết toán</th></tr>{rows}
 <tr><td></td><td class="n">TỔNG</td><td></td><td>{str(suat).replace('.',',')}</td><td class="r"><b>{f(dong)}</b></td><td class="r"><b>{f(AO*25)}</b></td><td class="r"><b>{f(int(14*S1+11*S05))}</b></td><td class="r"><b>{f(int(14*(S1+AO)+11*(S05+AO)))}</b></td><td class="r"><b class="ok">Đã xử lý {f(hoan)}</b> · <b class="no">Còn thu {f(thu)}</b></td></tr></table></div></div>
 <div class="ft">• BTC hoàn 4.757.250 = hoàn trả sau phạt 4.257.250 (đã trừ 2 thẻ vàng 100.000) + tiền thưởng 500.000; tính chung vào chi phí giải của cả đội.<br>
-• Tiền thừa phí giải không chuyển trả lại mà giữ làm <b>quỹ đóng dần</b> của từng người ở Quỹ CLB, trừ vào quỹ quý tới. Xem số dư trong app: Quỹ › Ví của tôi.<br>
+• Tiền thừa phí giải không chuyển trả lại mà giữ làm <b>quỹ đóng dần</b> của từng người ở Quỹ CLB, để cho quý sau (Quỹ CLB chưa bắt đầu tính theo quý). Xem số dư trong app: Quỹ › Ví của tôi.<br>
 • Lê Anh Quân, Dương Trường Tín: tiền liên hoan 180k = 165k cấn trừ + 15k đã CK. Tiền liên hoan đã thu đủ 2.759.000.<br>
 • 5 bạn còn thiếu (Xuân Vũ, Sáp, Văn Trường, Tuấn Mạnh, Minh Khôi): quét QR trong app hoặc CK nội dung "PHI GIAI".</div>
 </div></body></html>'''
