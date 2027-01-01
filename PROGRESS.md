@@ -123,3 +123,4 @@ _Cập nhật: 15/12/2026_
   - Còn phải thu 5 người (PHÍ GIẢI K âm): Xuân Vũ 449k, Sáp 449k, Văn Trường 229k, Tuấn Mạnh 115k, Minh Khôi 335k = 1.577.000. Quỹ giải −1.575.750 → thu đủ còn +1.250.
   - 2026!S83 = 14.505.286. Tổng sổ 7.204.036 (= BIDV 7.173.750 + 30k + lãi 286).
 - Ảnh quyết toán bản gửi nhóm 31/12: tools/bao-cao/quyet_toan_giai.py (cột Quyết toán: → Quỹ đóng dần / Cấn trừ liên hoan / Còn phải đóng).
+- 31/12: ảnh báo cáo Quỹ CLB sau quyết toán: tools/bao-cao/bao_cao_clb.py (thu 21.945.286, chi 13.165.500, dư 8.779.786; quý T12–T2: 8 đủ, 27 chưa đủ, còn thiếu 27.568.000 sau trừ quỹ đóng dần).
