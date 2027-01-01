@@ -116,3 +116,9 @@ _Cập nhật: 15/12/2026_
 - BÁO CÁO 2 QUỸ D29:E31 đổi sang quyết toán. Ảnh: `tools/bao-cao/quyet_toan_giai.py`.
 - Sửa PHÍ GIẢI F33 (Thoại) 360k → 0 (sót lần trước).
 - Khi chuyển hoàn: ghi QUỸ GIẢI loại Chi, khoản mục "Hoàn tiền quyết toán" (không làm đổi cột J).
+- 31/12 quyết toán xong (ghi ngày 31/12/2026 trong T12):
+  - Anh Quân, Tín CK 15k/người (bot ghi đóng dần → chuyển sang liên hoan). Liên hoan mỗi người 180k = 165k cấn trừ tiền thừa phí giải + 15k. Liên hoan đã thu đủ 2.759k (T12 E25).
+  - Tiền thừa phí giải của 16 người (5.216.000) → Quỹ đóng dần CLB: PHÍ GIẢI cột F (bot dùng cột này để cộng dồn, đủ quý tự tick), T12 E23 = 5.466.000.
+  - QUỸ GIẢI dòng 35–36: Chi "Hoàn tiền quyết toán" 330k + 5.216k (nội bộ). PHÍ GIẢI thêm cột L "Đã quyết toán"; K = D − I − J − L.
+  - Còn phải thu 5 người (PHÍ GIẢI K âm): Xuân Vũ 449k, Sáp 449k, Văn Trường 229k, Tuấn Mạnh 115k, Minh Khôi 335k = 1.577.000. Quỹ giải −1.575.750 → thu đủ còn +1.250.
+  - 2026!S83 = 14.505.286. Tổng sổ 7.204.036 (= BIDV 7.173.750 + 30k + lãi 286).
