@@ -122,3 +122,4 @@ _Cập nhật: 15/12/2026_
   - QUỸ GIẢI dòng 35–36: Chi "Hoàn tiền quyết toán" 330k + 5.216k (nội bộ). PHÍ GIẢI thêm cột L "Đã quyết toán"; K = D − I − J − L.
   - Còn phải thu 5 người (PHÍ GIẢI K âm): Xuân Vũ 449k, Sáp 449k, Văn Trường 229k, Tuấn Mạnh 115k, Minh Khôi 335k = 1.577.000. Quỹ giải −1.575.750 → thu đủ còn +1.250.
   - 2026!S83 = 14.505.286. Tổng sổ 7.204.036 (= BIDV 7.173.750 + 30k + lãi 286).
+- Ảnh quyết toán bản gửi nhóm 31/12: tools/bao-cao/quyet_toan_giai.py (cột Quyết toán: → Quỹ đóng dần / Cấn trừ liên hoan / Còn phải đóng).
